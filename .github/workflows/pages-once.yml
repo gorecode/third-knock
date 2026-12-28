@@ -1,0 +1,54 @@
+name: Publish Third Knock B once
+
+on:
+  push:
+    branches: [feature/pages-b-1ae8faa]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'gorecode/third-knock' && github.event_name == 'push' && github.ref == 'refs/heads/feature/pages-b-1ae8faa' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 1ae8faa8b8f26b7d221559b3a69dc7e2eb272ec1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.2'
+          package-manager-cache: false
+      - run: test "$(git rev-parse HEAD)" = 1ae8faa8b8f26b7d221559b3a69dc7e2eb272ec1
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: node scripts/check-pages.mjs
+      - run: git diff --exit-code -- dist
+      - run: sha256sum -c evidence/v2/SHA256SUMS
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.repository == 'gorecode/third-knock' && github.event_name == 'push' && github.ref == 'refs/heads/feature/pages-b-1ae8faa' && github.event.created && github.run_attempt == 1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.repository == 'gorecode/third-knock' && github.event_name == 'push' && github.ref == 'refs/heads/feature/pages-b-1ae8faa' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

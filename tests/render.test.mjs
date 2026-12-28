@@ -261,3 +261,19 @@ test('reflected steam can be occluded at the original 3D surface on both sides o
     }
   }
 })
+test('edge light follows the overhead lamp and fades during a blackout on either renderer', async () => {
+  const { u } = await import('../src/material.ts')
+  for (const cheap of [true, false]) {
+    const { g, camera, scene, lights } = setup(cheap)
+    lights(g, camera)
+    const spot = scene.getObjectByName('shaft')
+    assert.ok(u.rimLight?.value.distanceTo(spot.position) < 1e-6)
+    const value = u.rimFlux.value
+    assert.ok(value > 0.8)
+    g.start()
+    g.time = 3
+    lights(g, camera)
+    assert.ok(u.rimLight.value.distanceTo(spot.position) < 1e-6)
+    assert.ok(u.rimFlux.value < value * 0.05)
+  }
+})

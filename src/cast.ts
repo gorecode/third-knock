@@ -1,4 +1,5 @@
-import { Mesh, type Object3D } from 'three'
+import { u, edgeLight } from './material.ts'
+import { Mesh, MeshStandardMaterial, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 export type Part = (name: string, parent: Object3D) => Mesh
@@ -20,6 +21,22 @@ export function parts(source: Object3D): Part {
     original.castShadow = original.receiveShadow = true
     for (const map of [original.material.map, original.material.normalMap, original.material.roughnessMap]) {
       if (map) map.anisotropy = 4
+    }
+    if (original.material instanceof MeshStandardMaterial) {
+      original.material.onBeforeCompile = (program) => {
+        program.uniforms.rimFlux = u.rimFlux
+        program.uniforms.rimLight = u.rimLight
+        program.fragmentShader =
+          edgeLight +
+          program.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          vec3 toEye=vViewPosition*mat3(viewMatrix);
+          outgoingLight+=backScatter(cameraPosition-toEye,normal*mat3(viewMatrix),normalize(toEye),roughnessFactor);
+          #include <opaque_fragment>
+        `,
+          )
+      }
     }
     meshes.set(name, original)
   }

@@ -116,9 +116,10 @@ const surface = new T.ShaderMaterial({
           float amp=envelope*exp(-abs(t)*5.5);
           float k=sin(t*34.)+.52*sin(t*64.);
           slope+=delta/max(.01,r)*.18*amp*k;
-          foam+=amp*max(0.,k+1.04*c.z-.74)*.33;
-          foam+=amp*max(0.,.39+.65*a.z+1.6*b.z)*.38;
-          foam+=envelope*max(.0,.98-r*2.7)*clamp(.24+c.x+c.y,0.,1.)*(1.-smoothstep(0.,.5,age));
+          float froth=.19+.81*smoothstep(.93,1.78,source.w);
+          foam+=froth*amp*max(0.,k+1.04*c.z-.74)*.33;
+          foam+=froth*amp*max(0.,.39+.65*a.z+1.6*b.z)*.38;
+          foam+=froth*envelope*max(.0,.98-r*2.7)*clamp(.24+c.x+c.y,0.,1.)*(1.-smoothstep(0.,.5,age));
         }
       }
       vec3 N=normalize(vec3(slope.x,1.,slope.y));
@@ -126,7 +127,7 @@ const surface = new T.ShaderMaterial({
       vec4 projected=mirror*vec4(surface,1.);
       vec2 uv=projected.xy/max(.02,projected.w)*.5+.5;
       vec3 bend=mat3(viewMatrix)*vec3(slope.x,0.,slope.y);
-      uv+=vec2(.31*bend.x,1.21*bend.z)*clamp(4.6/d,.16,1.);
+      uv+=vec2(.24*bend.x,.95*bend.z)*clamp(4.6/d,.16,1.);
       vec2 border=min(uv,1.-uv);
       float visibility=enabled*smoothstep(-.003,.064,min(border.x,border.y));
       vec3 reflection=texture2D(image,clamp(uv,.001,.999)).rgb;
@@ -141,7 +142,7 @@ const surface = new T.ShaderMaterial({
         float along=dot(relative,ray);
         vec3 off=relative-ray*along;
         float shaft=exp2(-dot(off,off)*.55)*smoothstep(-2.,1.4,len-along);
-        reflection+=vec3(.118,.235,.198)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
+        reflection+=vec3(.059,.114,.095)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
       }
       vec3 radiance=mix(water*1.55,reflection,visibility);
       radiance*=vec3(.77,.94,.87)*(.45+.64*fresnel);

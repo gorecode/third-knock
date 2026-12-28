@@ -20,7 +20,7 @@ function stage() {
   g.start(true)
   const node = (name) => scene.getObjectByName(name)
   const world = (name, p = new V()) => node(name).localToWorld(p)
-  const draw = () => animate(g, 1 / 60)
+  const draw = (dt = 1 / 60) => animate(g, dt)
   return { g, hits, node, world, draw }
 }
 
@@ -258,4 +258,96 @@ test('a visible pursuit lowers the diver into a braced stance, then releases it 
   g.mode = 'pump'
   for (let i = 0; i < 76; i++) draw()
   assert.ok(Math.abs(up - tank.position.y) < 0.003)
+})
+test('the thorax continues onto the planted claw, loads its shoulder and lifts away without dipping the jaw', () => {
+  const { g, draw, node, world } = stage()
+  g.beast = { ...arch }
+  g.p = point(26.29, 25.92)
+  g.cycle = 0.47
+  const body = node('BBody')
+  const shoulder = (side) => world('BBody', new V(side * 0.436, -0.072, 0))
+  const pose = (t) => {
+    g.brace = t
+    g.time = 3.5 + t
+    draw()
+    return body.position.clone()
+  }
+  const impact = pose(strikeTime)
+  const contact = world('HookL1', new V(0, -0.254, 0.328))
+  for (let i = 1; i <= 21; i++) {
+    pose(strikeTime + i / 60)
+    const claw = world('HookL1', new V(0, -0.254, 0.328))
+    assert.ok(Math.hypot(contact.x - claw.x, contact.z - claw.z) < 1e-5)
+    for (const tooth of [new V(0.059, -0.96, 1.383), new V(-0.059, -0.923, 1.383)]) {
+      const jaw = world('BBody', tooth)
+      assert.ok(jaw.y > level(jaw.x, jaw.z, g.cycle) + 0.09)
+    }
+  }
+  const load = body.position.clone()
+  assert.ok(load.x < impact.x - 0.085 && load.z > impact.z + 0.045)
+  assert.ok(shoulder(1).y - shoulder(-1).y > 0.13)
+  const recovery = pose(strikeTime + 0.76)
+  assert.ok(recovery.x > load.x + 0.1 && recovery.y > load.y + 0.045)
+  assert.ok(recovery.x < -0.06)
+})
+test('running hunter brakes and pushes through each tripod with the rear hook trailing the forehook', () => {
+  const { g, draw, world, hits } = stage()
+  g.p = point(16, 6)
+  g.beast = point(16, 22)
+  g.waypoint = point(16, 8)
+  const step = 2.63 / 60
+  const travel = []
+  const contacts = {}
+  draw()
+  for (let i = 0; i < 122; i++) {
+    g.time += 1 / 60
+    g.gait += step
+    g.beast.z -= step
+    hits.length = 0
+    draw()
+    if (i < 40) continue
+    travel.push(-world('BBody').z)
+    for (const [x, z] of hits) {
+      for (const id of ['HookL2', 'HookL0']) {
+        const tip = world(id, new V(0, -0.254, 0.328))
+        if (tip.distanceTo(new V(x, 0, z)) < 0.001) contacts[id] = i
+      }
+    }
+  }
+  const rate = travel.slice(6).map((z, i) => (z - travel[i]) / (6 * step))
+  assert.ok(Math.min(...rate) > 0.1 && Math.min(...rate) < 0.48)
+  assert.ok(Math.max(...rate) > 1.53 && Math.max(...rate) < 1.9)
+  const delay = (contacts.HookL0 - contacts.HookL2) / 60
+  assert.ok(delay > 0.21 && delay < 0.37)
+})
+test('all six claws stay planted after touchdown even when the display updates only six times a second', () => {
+  const { g, draw, world, hits } = stage()
+  g.p = point(16, 6)
+  g.beast = point(16, 22)
+  g.waypoint = point(16, 8)
+  const claws = ['HookL0', 'HookL1', 'HookL2', 'HookR0', 'HookR1', 'HookR2']
+  const tip = (id) => world(id, new V(0, -0.254, 0.328))
+  const support = new Map()
+  const tested = new Set()
+  draw()
+  for (let frame = 0; frame < 17; frame++) {
+    g.time += 1 / 6
+    g.gait += 2.63 / 6
+    g.beast.z -= 2.63 / 6
+    hits.length = 0
+    draw(1 / 6)
+    if (frame < 3) continue
+    for (const [id, contact] of support) {
+      assert.ok(tip(id).distanceTo(contact) < 0.001)
+      tested.add(id)
+    }
+    support.clear()
+    for (const [x, z] of hits) {
+      const contact = new V(x, 0, z)
+      const id = claws.find((name) => tip(name).distanceTo(contact) < 0.001)
+      assert.ok(id)
+      support.set(id, contact)
+    }
+  }
+  assert.equal(tested.size, 6)
 })

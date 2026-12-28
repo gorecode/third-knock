@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { u } from './material.ts'
+import { u, edgeLight } from './material.ts'
 
 const vertexShader = `
 varying vec3 world,n,tint;
@@ -20,7 +20,9 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
 }`
 
-const fragmentShader = `
+const fragmentShader =
+  edgeLight +
+  `
 varying vec3 world,n,tint;
 varying vec2 tex;
 varying float lamp;
@@ -72,6 +74,9 @@ void main(){
     float slot=max(0.,dot(ray,vec3(-.69,.67,-.27)));
     float strip=max(0.,dot(ray,vec3(.69,.67,-.27)));
     col+=light*F*(vec3(.81,1.,1.)*pow(slot,49.)+vec3(1.,.72,.44)*pow(strip,36.))*1.7;
+  #endif
+  #ifdef SUIT
+    col+=backScatter(world,N,v,rough);
   #endif
   float spread=max(.004,rough*rough*.27);
   for(int i=0;i<5;i++){

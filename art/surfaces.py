@@ -63,6 +63,10 @@ def tile(k):
         col = blend(col, [0.18, 0.16, 0.15] * np.array(base), oxide * 0.57 + 0.21 * scratch)
         col = blend(col, [239, 211, 166], 0.64 * flecks + 0.26 * scratch)
         rough += (0 if k == 4 else -42) + 27 * oxide
+        if k == 0:
+            dry = np.clip((broad + 0.37 * fine - 0.36) * 2.6, 0, 1)
+            rough += 57 * dry - 30
+            col = blend(col, [60, 33, 23], 0.12 * (1 - dry) + 0.28 * oxide)
     elif k in (1, 3):
         base = [168, 172, 174] if k == 1 else [215, 164, 92]
         pitting = np.clip((0.56 * broad + 0.43 * fine + 0.34 * grain - 0.765) * 7.0, 0, 1)
@@ -80,14 +84,16 @@ def tile(k):
         rough -= 37
         h += 0.05 * grain + 0.14 * oxide
     elif k == 5:
-        wave = np.sin(0.42 * x + 3 * fine + 12 * broad + 1.2 * np.sin(0.24 * y))
-        groove = np.power(np.clip(0.5 + 0.5 * wave, 0, 1), 4.0)
-        h += 0.16 * groove + 0.14 * fine
-        col = gain[:, :, None] * [43, 53, 56]
-        col = blend(col, [104, 67, 45], groove * 0.25 + oxide * 0.81)
-        col = blend(col, [218, 200, 154], 0.44 * flecks + 0.55 * scratch)
-        steel = 82 + 19 * wear
-        rough += -82 + 23 * groove
+        shaft = x + 4.3 * broad + 0.52 * fine + 5.2 * np.sin(0.024 * y)
+        flute = (0.5 + 0.5 * np.sin(0.31 * shaft)) ** 4
+        grain_line = np.sin(1.21 * shaft + 0.3 * np.sin(0.056 * y)) * (0.91 - 0.3 * broad)
+        h += 0.68 * flute + 0.21 * grain_line + 0.12 * fine
+        col = gain[:, :, None] * [50, 67, 69]
+        col = blend(col, [128, 161, 145], 0.48 * flute + 0.12 * grain_line)
+        col = blend(col, [128, 79, 49], oxide * 0.72)
+        col = blend(col, [223, 208, 164], 0.63 * flecks)
+        steel = 32 + 11 * wear
+        rough += -60 - 13 * flute + 21 * oxide + 9 * grain_line
     elif k == 7:
         col = (1 + (gain - 1) * 0.34)[:, :, None] * [218, 153, 125]
         h *= 0.28

@@ -606,7 +606,7 @@ def sleeve(part, diver, fore):
             part.lip(rubber, (0, y, 0), r, 0.05, 0.009, n=13)
         part.lip(steel, (0, -0.418, 0), 0.102, 0.034, 0.01, n=13, rgb=gray(0.62))
     else:
-        skin = cloth(part, mat, rows, 4, 0.022 if diver else 0.016, n=n, m=m, panel=panel)
+        skin = cloth(part, mat, rows, 4, 0.027 if diver else 0.016, n=n, m=m, panel=panel)
         for u in (0.125, 0.41667) if diver else (0.125, 0.4375):
             part.path(leather, [skin(u, j / m, extra=0.002) for j in range(1, m)], 0.002, n=4)
         part.path(
@@ -805,7 +805,7 @@ def carapace(p):
 
         p.patch(shell, 28, 4, underside, (0.68, 0.74, 0.77), open_seam=True, turn=True)
         line = [shield(j / 40, 1) for j in range(41)]
-        p.path(shell, line, 0.019 * size, 5, (1, 0.89, 0.73))
+        p.path(tape, line, 0.009 * size, 5, (0.25, 0.32, 0.29))
         for flank in (0, 1):
             anchor = V(shield(0.07 if flank == 0 else 0.93, 0.96))
             s = -1 if flank == 0 else 1
@@ -831,11 +831,11 @@ def carapace(p):
             p,
             [
                 spine - V((0, 0.084, 0)),
-                spine + V((0, 0.091, -0.035)),
-                spine + V((0, 0.207, -0.093)),
-                spine + V((0, 0.26, -0.161)),
+                spine + V((0.021 * sin(k), 0.072, -0.045)),
+                spine + V((0.028 * sin(k), 0.13, -0.126)),
+                spine + V((0.039 * sin(k), 0.166 + 0.04 * sin(4 * k), -0.23)),
             ],
-            0.122,
+            0.088,
         )
         for side in (-1, 1):
             p.path(
@@ -852,35 +852,75 @@ def carapace(p):
             )
 
 
-def gills(p):
+def gills(p, side=1):
     for i in range(10):
-        a = 0.35 - i * 0.188
-        width = 0.30 + 0.141 * sin(pi * i / 10)
+        a = 0.35 - i * 0.188 + 0.019 * sin(3.51 * i + side)
+        width = 0.303 + 0.155 * sin(pi * i / 10) + 0.025 * sin(4.7 * i - side)
 
         def membrane(u, v, j, a=a, i=i, width=width):
-            angle = a + 0.258 * (u - 0.5) - 0.072 * v
-            wave = 0.037 * sin(4 * pi * u + 0.53 * i) * v + 0.045 * sin(v * pi)
+            angle = a + 0.258 * (u - 0.5) - 0.155 * v * v + 0.054 * sin(v * pi)
+            wave = 0.024 * sin(6 * pi * u + 0.53 * i) * v + 0.045 * sin(v * pi)
             r = 0.292 + v * (width + wave)
             return (
                 0.117 + r * cos(angle),
                 -0.109 + 0.893 * r * sin(angle),
-                0.93 - 0.194 * v + 0.089 * sin(u * pi) * v + 0.173 * v**4 + wave,
+                0.93 - 0.184 * v + 0.101 * sin(u * pi) * v + 0.21 * v**4 + wave,
             )
 
         def tint_gill(u, v, j):
-            bright = min(1, 0.32 + v * 0.49 + 0.21 * sin(u * pi))
-            return (bright * 0.81, bright * 0.67, bright * 0.62)
+            edge = v**4 + 0.27 * sin(u * pi)
+            return (0.61 + 0.39 * v, 0.14 + 0.44 * edge, 0.105 + 0.39 * edge)
 
-        p.patch(tape, 5, 5, membrane, tint_gill, open_seam=True, turn=True)
+        p.patch(tape, 8, 6, membrane, tint_gill, open_seam=True, turn=True)
         for j in (0, 1):
             p.path(
                 tape,
                 [membrane(j, k / 6, 0) for k in range(7)],
                 [0.009, 0.014, 0.013, 0.012, 0.009, 0.008, 0.004],
                 5,
-                (0.61, 0.55, 0.46),
+                (0.95, 0.58, 0.42),
             )
-        p.path(tape, [membrane(j / 6, 1, 0) for j in range(7)], 0.009, 5, (0.69, 0.61, 0.54))
+        p.path(tape, [membrane(j / 8, 1, 0) for j in range(9)], 0.01, 5, (1, 0.92, 0.84))
+
+
+def crown(p):
+    for k, (width, height, depth) in enumerate((
+        (0.672, 0.598, 1.07),
+        (0.598, 0.483, 1.238),
+        (0.555, 0.355, 1.391),
+        (0.427, 0.213, 1.492),
+        (0.283, 0.073, 1.536),
+    )):
+        def plate(u, v, i=0, w=width, y=height, z=depth, k=k):
+            q = 2 * u - 1
+            r = abs(q)
+            keel = max(0, 1 - r * 4.3) ** 2
+            sweep = w * (0.43 * r**0.72 - 0.23 * r**8)
+            groove = 0.022 * sin(27 * q + 2.3 * v + k) + 0.013 * sin(13 * q - 3 * v)
+            lip = v**5
+            return (
+                w * q * (0.87 + 0.13 * v + 0.06 * lip),
+                y - sweep + groove + 0.198 * (1 - v) + 0.062 * keel + 0.029 * lip,
+                z - w * 0.74 * r**1.65 + 0.042 * keel + groove - 0.22 * (1 - v) + 0.052 * lip,
+            )
+
+        def shade(u, v, i):
+            light = 0.33 + 0.59 * v + 0.16 * sin(24 * pi * u + 2 * v)
+            return (0.83 * light, light, light)
+
+        p.patch(shell, 32, 6, plate, shade, open_seam=True, turn=True)
+        edge = [plate(j / 32, 1) for j in range(33)]
+        p.path(tape, edge, [0.008 + 0.004 * sin(j * 2.1 + k) for j in range(33)], 4, (0.28, 0.34, 0.31))
+        for s in (-1, 1):
+            t = V(edge[0 if s < 0 else -1])
+            length = 0.184 + 0.04 * sin(k * 3 + s) if k < 3 else 0.085
+            barb(p, [
+                t - V((0.063 * s, 0.031, -0.024)),
+                t,
+                t + V((0.43 * length * s, 0.052, -0.028)),
+                t + V((length * s, length, -0.141)),
+            ], 0.068)
+
 
 
 def maw(p):
@@ -902,32 +942,14 @@ def maw(p):
         )
     for s in (-1, 1):
         with p.pose(scale=(s, 1, 1)):
-            gills(p)
-            p.path(
-                shell,
-                [
-                    (0.396, 0.138, 0.72),
-                    (0.393, 0.185, 0.991),
-                    (0.24, 0.189, 1.215),
-                    (0.124, 0.158, 1.321),
-                    (0.046, -0.06, 1.395),
-                ],
-                [0.137, 0.146, 0.119, 0.097, 0.022],
-                10,
-                flat=0.78,
-            )
-            p.path(
-                shell,
-                [
-                    (0.083, -0.271, 1.326),
-                    (0.159, -0.098, 1.298),
-                    (0.24, -0.042, 1.236),
-                    (0.382, -0.015, 1.106),
-                    (0.505, 0.041, 0.991),
-                ],
-                [0.012, 0.071, 0.083, 0.086, 0.016],
-                9,
-            )
+            gills(p, s)
+            p.path(shell, [
+                (0.049, -0.283, 1.427),
+                (0.094, -0.095, 1.392),
+                (0.254, 0.033, 1.297),
+                (0.442, 0.089, 1.068),
+                (0.558, 0.211, 0.984),
+            ], [0.013, 0.044, 0.071, 0.058, 0.002], 10, flat=0.82)
             p.soft(steel, (0.196, -0.019, 1.287), (0.057, 0.039, 0.036), 12, 6, (0.09, 0.098, 0.083))
             for j in range(3):
                 p.soft(
@@ -939,22 +961,21 @@ def maw(p):
                     (0.99, 0.53, 0.26),
                 )
             for j in range(3):
-                x = 0.15 + j * 0.084
-                y = -0.321 + j * 0.075
-                z = 1.174 - j * 0.026
-                barb(
-                    p,
-                    [
-                        (x, y, z),
-                        (x + 0.013, y - 0.265, z + 0.085),
-                        (x - 0.041, y - 0.47, z + 0.161),
-                        (x - 0.087, y - 0.534, z + 0.18),
-                        (x - 0.128, y - 0.59, z + 0.144),
-                    ],
-                    0.078 - j * 0.013,
-                    (0.77, 0.72, 0.68),
-                    n=10,
-                )
+                x = 0.166 + j * 0.082
+                y = -0.301 + j * 0.064
+                z = 1.22 - j * 0.077
+                reach = 0.64 - 0.102 * j + 0.022 * sin(3.43 * j + s)
+                canine = [
+                    (x, y, z),
+                    (x + 0.018, y - reach * 0.23, z + 0.074),
+                    (x + 0.009, y - reach * 0.51, z + 0.136),
+                    (x - 0.02, y - reach * 0.76, z + 0.163),
+                    (x - 0.055, y - reach * 0.91, z + 0.181),
+                    (x - 0.108, y - reach, z + 0.163),
+                ]
+                barb(p, canine, 0.064 - j * 0.01, n=10)
+                p.path(tape, [(a, b, c + 0.045 * (1 - i / 5)) for i, (a, b, c) in enumerate(canine)],
+                       [0.01, 0.014, 0.011, 0.009, 0.005, 0.001], 5, (0.36, 0.31, 0.23))
                 barb(
                     p,
                     [
@@ -963,8 +984,8 @@ def maw(p):
                         (x * 0.317, y - 0.36, z + 0.229),
                         (x * 0.148, y - 0.463, z + 0.234),
                     ],
-                    0.029,
-                    (0.57, 0.52, 0.39),
+                    0.021,
+                    (0.85, 0.62, 0.36),
                     mat=tape,
                     n=6,
                 )
@@ -982,7 +1003,7 @@ def maw(p):
     barb(
         p,
         [(0, 0.357, 1.099), (0, 0.265, 1.246), (0, 0.167, 1.364), (0, -0.026, 1.477), (0, -0.173, 1.51)],
-        0.131,
+        0.069,
         n=10,
     )
 
@@ -991,34 +1012,36 @@ def thorax():
     p = Part("BBody")
     carapace(p)
     maw(p)
+    crown(p)
     return p
 
 
-def arthropod_leg(p, index):
-    size = [0.151, 0.119, 0.087][index]
-    warp = [0.053, -0.073, -0.044][index]
+def arthropod_leg(p, index, side):
+    size = [0.137, 0.112, 0.08][index]
+    warp = [0.062, -0.076, -0.043][index] + 0.018 * side
 
     def shaft(u, v, i):
         a = tau * u
-        girth = 0.43 + 0.35 * v + 0.26 * max(0, sin(v * pi)) ** 0.65 + 0.08 * cos(a * 3 + v)
-        flutes = 0.064 * sin(7 * a + 0.7 * v) + 0.093 * cos(6 * pi * v) ** 4
+        girth = 0.42 + 0.27 * v + 0.25 * sin(v * pi) + 0.106 * cos(a * 3 + v)
+        flutes = 0.072 * sin(5 * a + 2.7 * v) + 0.112 * cos(3 * pi * v + a + side) ** 4
         r = (girth + flutes) * size
         return (sin(a) * r + warp * sin(pi * v), -1.013 + 1.018 * v, cos(a) * r * 0.79 + 0.06 * sin(pi * v))
 
-    p.patch(shell, 11, 14, shaft, (0.72, 0.71, 0.64))
+    p.patch(shell, 14, 15, shaft, (0.57, 0.62, 0.57))
     p.soft(shell, origin, (size * 1.14, 0.135, size), 11, 6, (0.61, 0.71, 0.68))
     for k in range(3):
-        start = 0.12 + 0.272 * k
+        start = 0.085 + 0.26 * k + 0.035 * sin(2 * k + side + index)
 
         def ridge(u, v, i, start=start):
-            z = start + v * 0.327 + 0.106 * abs(2 * u - 1)
-            x, y, d = shaft(0.835 + 0.632 * u, z, 0)
-            a = (0.835 + 0.632 * u) * tau
-            thick = size * (0.138 * (1 - v) + 0.042 + 0.079 * sin(a * 5) ** 6)
+            z = start + v * 0.29 + 0.142 * abs(2 * u - 1) + 0.023 * sin(9 * u + side)
+            turn = 0.732 + 0.704 * u + 0.076 * sin(4 * z + index)
+            x, y, d = shaft(turn, z, 0)
+            a = turn * tau
+            thick = size * (0.24 * (1 - v) + 0.055 + 0.128 * sin(a * 3 + 0.9 * v) ** 6)
             return (x + thick * sin(a), y, d + thick * cos(a))
 
-        p.patch(shell, 9, 4, ridge, open_seam=True)
-        p.path(shell, [ridge(j / 9, 0, 0) for j in range(10)], 0.011, 4, (0.87, 0.85, 0.77))
+        p.patch(shell, 10, 5, ridge, open_seam=True)
+        p.path(tape, [ridge(j / 10, 0, 0) for j in range(11)], 0.006, 4, (0.21, 0.24, 0.18))
         a = V(ridge(0.51, 0.21, 0))
         barb(
             p,
@@ -1050,7 +1073,7 @@ def arthropod_leg(p, index):
         )
 
 
-def hook(p):
+def hook(p, side):
     p.lathe(
         shell,
         origin,
@@ -1065,17 +1088,18 @@ def hook(p):
         15,
     )
     for k in (-1, 0, 1):
-        lead = 0.34 if k == 0 else 0.282
+        lead = 0.34 if k == 0 else 0.265 + 0.024 * side * k
+        spread = k * (1 + side * 0.124)
         path = [
             (k * 0.051, -0.047, 0.062),
-            (k * 0.079, -0.056, 0.139),
-            (k * 0.094, -0.095, 0.203),
-            (k * 0.097, -0.128, lead - 0.038),
-            (k * 0.093, -0.177, lead),
-            (k * 0.084, -0.254, lead - 0.012),
+            (spread * 0.067, -0.035, 0.126),
+            (spread * 0.096, -0.048, 0.186),
+            (spread * 0.112, -0.089, lead - 0.038),
+            (spread * 0.121, -0.16, lead),
+            (spread * 0.103, -0.254 + 0.041 * abs(k), lead - 0.012),
         ]
-        p.path(shell, path, [0.046, 0.048, 0.042, 0.032, 0.021, 0.002], 9, flat=0.87)
-        p.path(shell, [(x, y + 0.032, z) for x, y, z in path[:4]], [0.015, 0.021, 0.019, 0.004], 6, (1, 0.89, 0.73))
+        p.path(shell, path, [0.045, 0.041, 0.035, 0.024, 0.016, 0.001], 9, flat=0.69)
+        p.path(tape, [(x, y + 0.024, z) for x, y, z in path[:4]], [0.009, 0.01, 0.008, 0.002], 6, (0.3, 0.34, 0.28))
         barb(p, [(k * 0.062, -0.064, 0.125), (k * 0.07, -0.113, 0.178), (k * 0.067, -0.208, 0.217)], 0.034, n=7)
     barb(
         p,
@@ -1097,9 +1121,9 @@ def hunter_limbs():
             p = Part("B" + name + side)
             with p.pose(scale=(s, 1, 1)):
                 if name == "Claw":
-                    hook(p)
+                    hook(p, s)
                 else:
-                    arthropod_leg(p, i)
+                    arthropod_leg(p, i, s)
             yield p
 
 

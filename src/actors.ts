@@ -393,34 +393,45 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const windup = curve(0.24, 0.81, t) * (1 - curve(0.84, strikeTime, t))
     const slam = curve(0.84, strikeTime, t) * (1 - curve(strikeTime, 1.51, t))
     const surge = curve(0.68, strikeTime, t) * (1 - curve(1.51, releaseTime, t))
+    // The paw stops first. The shoulder travels on, then pushes the thorax off the fixed paw.
+    const load =
+      curve(strikeTime - 0.205, strikeTime + 0.25, t) * (1 - curve(strikeTime + 0.39, releaseTime - 0.04, t))
     const recoil = t > strikeTime ? sin((t - strikeTime) * 18) * Math.exp(-5 * (t - strikeTime)) : 0
     const beat = (gait * PI) / stepLength
     const moving = pace * (1 - lock)
     const surface = level(b.x, b.z, g.cycle) - root.position.y
     const height = g.power ? 1.52 + clamp(surface) * 0.31 : 0.555
     body.position.set(
-      -0.174 * sin(beat - 0.18) * moving + 0.089 * windup - 0.114 * slam,
+      -0.205 * sin(beat - 0.18) * moving + 0.089 * windup - 0.05 * slam - 0.292 * load,
       mix(height, 2.027, lock) -
         0.162 * cos(beat * 2 - 0.65) * moving +
-        0.034 * sin(g.time * 3.1) +
+        (0.034 - 0.024 * lock) * sin(g.time * 3.1) +
         0.188 * windup -
-        0.135 * slam -
-        0.068 * recoil,
-      0.07 - 0.096 * sin(beat * 2 - 0.18) * moving + 0.24 * surge - 0.15 * windup,
+        0.043 * slam -
+        0.137 * load -
+        0.035 * recoil,
+      0.07 - 0.178 * sin(beat * 2 - 0.18) * moving + 0.24 * surge - 0.15 * windup + 0.151 * load,
     )
     body.rotation.set(
-      0.122 + 0.113 * cos(beat * 2 - 0.29) * moving - 0.15 * windup + 0.062 * slam - 0.031 * recoil,
-      0.093 * sin(beat + 0.31) * moving + 0.08 * windup - 0.048 * slam,
-      0.132 * sin(beat - 0.52) * moving - 0.141 * windup + 0.122 * slam + 0.037 * recoil,
+      0.122 +
+        0.113 * cos(beat * 2 - 0.29) * moving -
+        0.15 * windup +
+        0.036 * slam -
+        0.043 * load -
+        0.031 * recoil,
+      0.093 * sin(beat + 0.31) * moving + 0.08 * windup - 0.027 * slam - 0.055 * load,
+      0.147 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.184 * load + 0.037 * recoil,
     )
     const waterAtStrike = level(strike.x, strike.z, g.cycle)
     if (previous < strikeTime && t >= strikeTime) impact(strike.x, strike.z, 1.8, t - strikeTime)
     previous = t
     for (const a of legs) {
       const { s, k } = a,
-        phase = (beat / PI + (s > 0 ? 1 : 0) + (k === 0 ? 1 : 0) + 0.135 * k + 2) % 2
-      const swing = curve(1, 2, phase)
-      const rise = sin(swing * PI) * pace
+        phase = (beat / PI + (s > 0 ? 1 : 0) + (k === 0 ? 1 : 0) + 0.216 * k + 2) % 2
+      // Fold the loaded joint, lift the claw clear, swing it forward and drop the last few inches.
+      const compression = curve(0, 0.18, phase) * (1 - curve(0.19, 0.82, phase)) * moving
+      const swing = curve(1.075, 1.92, phase)
+      const rise = curve(1, 1.43, phase) * (1 - curve(1.55, 2, phase)) * pace
       const hip = parent(body, new V(0.436 * s, -0.072 + 0.111 * k, 0.552 * k))
       const planting = phase < 1 && pace > 0.03 && lock < 0.01
       const lead = (phase < 1 ? 0.5 - phase : a.grounded ? 2.5 - phase : swing - 0.5) * stepLength * pace
@@ -448,8 +459,13 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
       }
       const step = local(root, foot.clone())
       const knee = new V(
-        s * (1.416 + 0.31 * rise) + 0.127 * (step.x - s * 1.55),
-        height + 0.452 + 0.16 * k + 0.316 * rise - 0.111 * cos(beat * 2 - 0.65) * moving,
+        s * (1.416 + 0.31 * rise + 0.093 * compression) + 0.127 * (step.x - s * 1.55),
+        height +
+          0.452 +
+          0.16 * k +
+          0.316 * rise -
+          0.111 * cos(beat * 2 - 0.65) * moving -
+          0.146 * compression,
         k * 0.906 + 0.357 * (step.z - k * 1.35) + 0.12 * rise,
       )
       let hooked = false
@@ -458,7 +474,10 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
           hooked = true
           foot.lerp(new V(arch.x - 0.297, 3.12, arch.z + s * 2.18), lock)
           twist = mix(twist, s * PI * 0.5, lock)
-          knee.lerp(new V(s * 1.656, 2.48 + 0.07 * windup - 0.072 * slam, 0.19), lock)
+          knee.lerp(
+            new V(s * 1.656 - 0.09 * load, 2.48 + 0.07 * windup - 0.072 * slam + s * 0.103 * load, 0.19),
+            lock,
+          )
         } else if (k === 0 && s < 0) {
           foot.lerp(
             new V(
@@ -472,7 +491,11 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
             lock,
           )
           knee.lerp(
-            new V(-1.26 - 0.23 * windup, 1.55 + 0.45 * windup - 0.18 * slam, 0.662 + 0.225 * surge),
+            new V(
+              -1.26 - 0.23 * windup - 0.082 * load,
+              1.55 + 0.45 * windup - 0.106 * slam - 0.161 * load,
+              0.662 + 0.225 * surge + 0.157 * load,
+            ),
             lock,
           )
           twist = mix(twist, -0.13, lock)

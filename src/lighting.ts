@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { u } from './material.ts'
 import { economy } from './economy.ts'
 import { clamp, mix, terrain, type Game } from './game.ts'
 
@@ -145,6 +146,8 @@ export function lighting(scene: T.Scene, renderer: T.WebGLRenderer, software: bo
     }
     shaft.color.setHex(z > 44 ? 0xffdcab : 0xc2e3e5).lerp(tint.setHex(cold), fork)
     shaft.intensity = blackout * mix(mix(58, 38, hub), 177, fork) * (1 - 0.64 * cabin)
+    u.rimLight.value.copy(shaft.position)
+    u.rimFlux.value = shaft.intensity / 177
     hand.set(x, base + 2.55, z).addScaledVector(direction, -0.93)
     hand.x += Math.cos(g.yaw) * 1.13
     hand.z += Math.sin(g.yaw) * 1.13

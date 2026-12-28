@@ -59,11 +59,11 @@ float vapor(vec3 dir,float limit,float jitter){
    float h=clamp(-p.y,0.,5.);
    vec2 axis=p.xz+vec2(.17,-.05)*h;
    float radius=dot(axis,axis);
-   float center=.25+.157*h;
-   float shaft=1.84*exp2(-radius/(center*center)*1.32)/(1.+h*h*.23);
+   float center=.205+.131*h;
+   float shaft=3.35*exp2(-radius/(center*center)*1.48)/(1.+h*h*.24);
    float cloudLight=exp2(-radius*.39)*.101;
    float light=(cloudLight+shaft)*smoothstep(-.26,.15,-p.y)*smoothstep(-4.09,-2.38,p.y);
-   if(light>.001)sum+=light*(.035+pow(plume(p),2.65)*1.74);
+   if(light>.001)sum+=light*(.034+pow(plume(p),2.65)*1.65)+shaft*.19*smoothstep(-.2,.26,-p.y);
    p+=stepSize*dir;
  }
  return sum*stepSize;

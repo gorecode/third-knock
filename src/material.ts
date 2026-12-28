@@ -86,7 +86,23 @@ function wornEnamel() {
   return texture
 }
 
+export const edgeLight = `uniform vec3 rimLight;
+uniform float rimFlux;
+vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
+  vec3 l=rimLight-p;
+  float r=dot(l,l);
+  vec3 wi=l*inversesqrt(max(r,.01));
+  float facing=max(.0,dot(N,eye));
+  float back=smoothstep(.03,.78,dot(wi,-eye));
+  float edge=pow(1.-facing,3.8)*smoothstep(-.4,.48,dot(N,wi));
+  float coat=(1.34-rough)*edge;
+  return vec3(.62,.95,.84)*rimFlux*back*coat*2.7/(1.+.193*r);
+}
+`
+
 export const u = {
+  rimLight: { value: new V() },
+  rimFlux: { value: 0 },
   time: { value: 0 },
   cycle: { value: 0 },
   power: { value: 0 },
@@ -139,9 +155,11 @@ surface.onBeforeCompile = (program) => {
     vec4 chip=texture2D(enamel,grid*0.49);
     vec4 micro=texture2D(enamel,grid*1.63+vec2(.13,.25));
     vec4 stains=texture2D(enamel,grid*vec2(.16,.091));
+    vec4 trail=texture2D(enamel,grid*vec2(.82,.046)+vec2(.04*stains.r,0.));
+    float streak=top?0.:smoothstep(.48,.81,trail.r*trail.r+.37*stains.r)*smoothstep(.73,1.,1.-abs(wn.y));
     vec2 edge=min(panelUV,1.-panelUV)/max(vec2(.0001),fwidth(panelUV));
     float seam=(1.-smoothstep(0.,2.8,min(edge.x,edge.y)))*step(.79,micro.r+chip.r*.61);
-    float rust=clamp(chip.g*(.5+stains.r)+.35*micro.g+.4*seam,0.,1.);
+    float rust=clamp(chip.g*(.5+stains.r)+.35*micro.g+.4*seam+.64*streak,0.,1.);
     vec2 pits=(chip.ba-.5)*.51+(micro.ba-.5)*.28;
     vec3 bump=top ? vec3(pits.x,0.,pits.y) : (across ? vec3(0.,pits.y,pits.x):vec3(pits,0.));
     normal=normalize(normal+mat3(viewMatrix)*bump);
@@ -149,7 +167,7 @@ surface.onBeforeCompile = (program) => {
     float steel=1.-smoothstep(.06,.31,max(abs(paint.r-paint.g),abs(paint.r-paint.b)));
     float bare=smoothstep(.04,.52,max(paint.r,paint.b))*steel;
     float tide=1.-smoothstep(.15,.55,wp.y);
-    roughnessFactor=clamp(.19+.26*chip.r+.28*rust-.11*stains.r-.093*tide+.1*(1.-steel),.13,.77);
+    roughnessFactor=clamp(.19+.26*chip.r+.28*rust-.13*stains.r-.13*streak-.093*tide+.1*(1.-steel),.13,.77);
     metalnessFactor=mix(.18+bare*.53,.055,rust);
     float dirt=.32+.63*chip.r+.48*stains.r+.17*micro.r;
     vec3 worn=mix(paint,vec3(.29,.295,.25),seam*.47);

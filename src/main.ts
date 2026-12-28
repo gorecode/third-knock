@@ -1,8 +1,14 @@
 import * as T from 'three'
-import { Game, clamp, deep, direction, distance, fits, sites, terrain, clear } from './game.ts'
-import { diver, medic, predator } from './actors.ts'
+import { Game, clamp, deep, direction, distance, sites } from './game.ts'
+import { actors } from './actors.ts'
+import { loadCast } from './cast.ts'
+import { sea } from './water.ts'
+import { lighting } from './lighting.ts'
+import { film } from './film.ts'
+import { shoulderView } from './camera.ts'
+import { profile, nextHUD, type HUD, warning as alertText } from './interface.ts'
 import { station } from './station.ts'
-import { u, V } from './material.ts'
+import { u } from './material.ts'
 import { Sound } from './sound.ts'
 
 const el = (s: string) => document.getElementById(s) as HTMLElement
@@ -16,15 +22,21 @@ function log(kind: string, values: object) {
 }
 let sound: Sound | undefined
 const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(64, 16 / 9, 0.045, 31)
+  camera = new T.PerspectiveCamera(49, 16 / 9, 0.045, 41)
 scene.background = new T.Color(0x05181c)
 scene.fog = new T.FogExp2(0x03141c, 0.047)
 const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
 const gl = renderer.getContext()
 const info = gl.getExtension('WEBGL_debug_renderer_info')
 const driver = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown'
-const software = /swiftshader/i.test(driver)
-let scale = software ? 0.64 : 1
+const settings = profile(location.search, driver)
+const software = settings.software
+let scale = settings.scale
+let hud: HUD = 'normal'
+el('quality').textContent = software ? 'Полная графика' : 'Экономная графика'
+const url = new URL(location.href)
+url.searchParams.set('quality', software ? 'full' : 'eco')
+el('quality').setAttribute('href', url.href)
 function size() {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
@@ -32,60 +44,27 @@ function size() {
 }
 size()
 window.addEventListener('resize', size)
-const world = station(scene),
-  hero = diver(scene),
-  doctor = medic(scene),
-  hunter = predator(scene)
+const cast = await loadCast().catch((error) => {
+  el('story').textContent = 'Не удалось загрузить модель. Проверьте cast.glb и обновите страницу.'
+  throw error
+})
+const world = station(scene)
+const lightScene = lighting(scene, renderer, software)
+const seaFrame = sea(scene, renderer, software)
+const animate = actors(scene, cast, seaFrame.impact)
+const present = film(renderer, camera, software)
+renderer.info.autoReset = false
 game.emit = (e) => {
   sound?.play(e, game)
   log('event', { event: e })
 }
-const forward = new V(),
-  side = new V()
 function draw(dt: number) {
   const g = game,
-    t = g.time,
-    p = g.p
-  const yaw = g.yaw,
-    pitch = g.pitch
-  forward.set(Math.sin(yaw), 0, -Math.cos(yaw))
-  side.set(-forward.z, 0, forward.x)
-  const y = g.inside ? 0 : terrain(p.x, p.z)
-  const anchor = new V(p.x, y + 1.58, p.z)
-  const length = g.inside ? 1.22 : 2.24
-  let back = length,
-    shoulder = g.inside ? 0 : 0.69
-  for (let i = 1; i <= 27; i++) {
-    const pos = anchor
-      .clone()
-      .addScaledVector(side, (shoulder * i) / 27)
-      .addScaledVector(forward, (-length * i) / 27)
-    const valid = g.inside
-      ? pos.z < -4.25 && pos.z > -10.73 && pos.x > -4.52 && pos.x < 5
-      : fits(pos.x, pos.z, 0.26)
-    if (!valid) {
-      back *= (i - 1) / 27
-      shoulder *= (i - 1) / 27
-      break
-    }
-  }
-  camera.position.copy(anchor).addScaledVector(forward, -back).addScaledVector(side, shoulder)
-  camera.position.y += Math.sin(pitch) * back + (g.inside ? 0.02 : 0.32) + Math.sin(t * 2.35) * 0.012
-  if (g.wet) camera.position.y = Math.min(camera.position.y, y + g.water - 0.14)
-  camera.rotation.order = 'YXZ'
-  camera.rotation.set(-pitch, -yaw, 0)
-  if (g.phase === 'ascent' || g.phase === 'end') {
-    camera.position.set(-1.65, 1.56 + Math.sin(g.age * 22) * 0.023, -5.61 - 0.09 * g.age)
-    camera.lookAt(-1.62, 1.24, -9.6)
-  }
-  hero(g, dt)
-  hunter(g)
-  doctor(g)
+    t = g.time
+  const anchor = shoulderView(g, camera)
+  renderer.info.reset()
   world(g)
-  if (back < 1.15 && !g.inside) {
-    camera.position.copy(anchor).addScaledVector(forward, -back * 0.65)
-    camera.position.y += 0.57 + pitch * 0.31
-  }
+  animate(g, dt)
   camera.getWorldDirection(u.focus.value)
   u.diver.value.copy(anchor)
   u.enemy.value.set(g.beast.x, 0, g.beast.z)
@@ -94,7 +73,9 @@ function draw(dt: number) {
   u.power.value = Number(g.power)
   u.light.value = !g.power && t >= 2.62 && t < 5 ? 0.055 : t >= 5 && t < 5.4 ? 0.58 : 1
   u.under.value = Number(g.wet)
-  renderer.render(scene, camera)
+  lightScene(g, camera)
+  seaFrame(g, camera)
+  present(scene, g)
 }
 const html = (id: string, v: string) => {
   if (el(id).textContent !== v) el(id).textContent = v
@@ -104,7 +85,9 @@ function ui() {
     { p, time: t } = g
   const menu = g.paused || g.phase === 'ready' || g.phase === 'end' || g.phase === 'dead'
   el('menu').hidden = !menu
-  el('hud').hidden = menu
+  el('hud').hidden = menu || hud === 'hidden'
+  el('quality').hidden = g.phase !== 'ready'
+  el('hud').className = hud
   if (menu) {
     if (g.phase === 'ready') return
     const dead = g.phase === 'dead' && !g.paused
@@ -196,6 +179,8 @@ function ui() {
                 : 'ТИХИЙ ШАГ'
               : 'ТИХО'),
   )
+  el('top').hidden = hud === 'normal' && g.danger
+  el('meter').classList.toggle('urgent', g.air < 35)
   const [id, label, duration] = g.interaction()
   el('interaction').hidden = !id || !g.live
   html('use', 'E　' + (duration > 0.55 ? 'держать • ' : '') + label)
@@ -209,19 +194,7 @@ function ui() {
         : '',
   )
   el('controls').style.whiteSpace = 'pre-line'
-  const warning =
-    g.mode === 'chase'
-      ? 'ПОГОНЯ   ' + direction(p, g.beast, g.yaw)
-      : g.wet
-        ? 'ПОГРУЖЕНИЕ   •   ' +
-          (pit ? 'ВЫХОД  ' + direction(p, { x: 12, z: 24 }, g.yaw) : 'НАЙДИТЕ МЕЛКОВОДЬЕ')
-        : !g.inside && distance(p, g.beast) < 10 && g.power && clear(p, g.beast)
-          ? 'СИЛУЭТ   ' + direction(p, g.beast, g.yaw)
-          : g.mode === 'search'
-            ? 'ОН ИЩЕТ ВАС'
-            : pit
-              ? 'ГЛУБИНА   /   К ВОЗДУХУ  ' + direction(p, { x: 12, z: 24 }, g.yaw)
-              : ''
+  const warning = alertText(g, hud === 'detailed')
   html('warning', warning)
   el('warning').style.display = warning ? 'inline-block' : 'none'
   const signals = g.heard
@@ -261,6 +234,8 @@ function snapshot() {
   if (!trace) return
   canvas.dataset.stats = JSON.stringify({
     time: game.time,
+    brace: game.brace,
+    hud,
     p: game.p,
     yaw: game.yaw,
     pitch: game.pitch,
@@ -309,8 +284,8 @@ function frame(now: number) {
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
     })
-    if (frames < 35 && scale > 0.44) {
-      scale = Math.max(0.43, scale - 0.085)
+    if (software && frames < 29 && scale > 0.54) {
+      scale = Math.max(0.53, scale - 0.085)
       size()
     }
     frames = 0
@@ -379,6 +354,7 @@ document.addEventListener('pointerlockchange', () => {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') pause()
   else if (active && !e.repeat) {
+    if (e.code === 'KeyH') hud = nextHUD(hud)
     keys.add(e.code)
     if (e.code === 'KeyE') tapped = true
     log('down', { code: e.code })
@@ -394,5 +370,6 @@ window.addEventListener('mousemove', (e) => {
   log('look', { x: e.movementX, y: e.movementY })
 })
 draw(0)
-log('ready', { driver, scale })
+log('ready', { driver, scale, software })
+button.textContent = 'Играть'
 button.disabled = false

@@ -19,8 +19,26 @@ row(5, ...across, 5)
 row(6, 0)
 export const directions = [point(0, -1), point(1, 0), point(0, 1), point(-1, 0)]
 export const occupied = (x: number, z: number) => cells.has(key(grid(point(x, z))))
+const obstacles = [
+  [32.68, 34.48, 21.1, 23.27],
+  [32.68, 33.35, 27.63, 28],
+  [26.75, 27.56, 27.16, 27.95],
+]
+export const arch = point(33, 25.45)
+export const strikeTime = 1.08
+export const releaseTime = 2.26
 export const fits = (x: number, z: number, r = 0.41) =>
-  occupied(x - r, z - r) && occupied(x + r, z - r) && occupied(x - r, z + r) && occupied(x + r, z + r)
+  occupied(x - r, z - r) &&
+  occupied(x + r, z - r) &&
+  occupied(x - r, z + r) &&
+  occupied(x + r, z + r) &&
+  !(
+    x > 25 &&
+    x < 36 &&
+    z > 20 &&
+    z < 29 &&
+    obstacles.some(([x0, x1, z0, z1]) => x + r > x0 && x - r < x1 && z + r > z0 && z - r < z1)
+  )
 export function clear(a: Point, b: Point, r = 0.06) {
   const n = Math.ceil(distance(a, b) / 0.19)
   for (let i = 1; i <= n; i++) if (!fits(mix(a.x, b.x, i / n), mix(a.z, b.z, i / n), r)) return false
@@ -63,13 +81,21 @@ export function terrain(x: number, z: number) {
   if (z >= 20 && z <= 28 && x >= -4 && x < 12) return -2.35 * clamp((12 - x) / 8)
   return 0
 }
+export function forkDrain(x: number, z: number) {
+  return clamp((x - 18) / 6) * clamp((40 - x) / 5) * clamp((z - 16) / 6) * clamp((32 - z) / 5)
+}
 export function level(x: number, z: number, cycle: number) {
   const bridge = clamp((-x - 12) / 8) * clamp(z / 12) * clamp((40 - z) / 8)
   const lower = clamp((x - 10) / 2) * clamp((z - 6) / 8) * clamp((40 - z) / 8)
   const pocket = z >= 20 && z <= 28 && x >= -4 && x < 12
   const base = 0.21 * clamp((x + 22) / 10) * clamp((16 - z) / 5) - 0.04
   const lip = clamp(1 - Math.abs(x - 12) / 4) * clamp(1 - Math.abs(z - 24) / 4)
-  return mix(mix(base, 1.34 * cycle - 0.04, bridge), mix(1.95 - 0.9 * lip, 0.11, cycle), pocket ? 1 : lower)
+  const lowerCycle = cycle + forkDrain(x, z) * cycle * (1 - cycle)
+  return mix(
+    mix(base, 1.34 * cycle - 0.04, bridge),
+    mix(1.95 - 0.9 * lip, 0.11, lowerCycle),
+    pocket ? 1 : lower,
+  )
 }
 export const depth = (p: Point, c: number) => level(p.x, p.z, c) - terrain(p.x, p.z)
 export const deep = (p: Point) => p.x < 12 && p.x >= -4 && p.z >= 20 && p.z <= 28
@@ -107,6 +133,9 @@ export class Game {
   fuse = false
   power = false
   pump = false
+  pumpToggleTime = -100
+  brace = 0
+  braced = false
   cycle = 0
   primed = false
   pressure = 0
@@ -122,6 +151,7 @@ export class Game {
   goal = home()
   search = 0
   patrol = 0
+  lastWarning = -100
   alert = 0
   bite = 0
   gait = 0
@@ -194,7 +224,8 @@ export class Game {
   setMode(m: Mode, target: Point) {
     if (this.mode !== m) {
       this.event('hunter', m, this.beast)
-      if (m === 'chase') {
+      if (m === 'chase' && this.time - this.lastWarning > 1.7) {
+        this.lastWarning = this.time
         this.alert = 0.95
         this.signal('shriek', 'Резкий скрежет', this.beast)
       }
@@ -243,9 +274,32 @@ export class Game {
         this.route = 0
       }
     }
+    if (b.x > 36) this.braced = false
+    const throughArch =
+      !this.braced &&
+      this.mode === 'chase' &&
+      this.p.x < 31.8 &&
+      b.x > 32.8 &&
+      b.z > 23.6 &&
+      b.z < 28 &&
+      clear(b, arch, 0.34)
+    if (throughArch && distance(b, arch) < 0.12) {
+      this.brace = dt
+      this.braced = true
+      this.event('grip', '', b)
+    }
+    if (this.brace > 0) {
+      if (this.brace < strikeTime && this.brace + dt >= strikeTime)
+        this.signal('strike', 'Всплеск', point(31.3, 24.34), 1.2)
+      this.brace += dt
+      this.waypoint = point(30, arch.z)
+      this.route = 0
+      if (this.brace < releaseTime) return
+      this.brace = 0
+    }
     this.route -= dt
     if (this.route <= 0 || distance(b, this.waypoint) < 0.18) {
-      this.waypoint = waypoint(b, this.goal)
+      this.waypoint = throughArch ? arch : waypoint(b, this.goal)
       this.route = 0.24
     }
     this.alert = Math.max(0, this.alert - dt)
@@ -335,6 +389,7 @@ export class Game {
         break
       case 'pump':
         this.pump = !this.pump
+        this.pumpToggleTime = this.time
         this.knockTimer = 0
         this.note(
           this.pump ? 'Насос работает • Вода уходит вниз по стокам' : 'Насос замолк • Нижний ход наполняется',

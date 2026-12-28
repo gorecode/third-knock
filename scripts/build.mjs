@@ -12,3 +12,4 @@ await build({
 })
 await copyFile('index.html', 'dist/index.html')
 await copyFile('node_modules/three/LICENSE', 'dist/THREE-LICENSE.txt')
+await copyFile('art/cast.glb', 'dist/cast.glb')

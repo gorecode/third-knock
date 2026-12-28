@@ -37,6 +37,7 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
       }
     }
   }
+  const wallDistance = amount
   if (!g.inside && g.power && amount > 0.48) {
     const dx = g.beast.x - p.x,
       dz = g.beast.z - p.z
@@ -51,7 +52,9 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
     }
   }
   pos.addScaledVector(side, offset * amount).addScaledVector(forward, -length * amount)
-  const close = g.inside ? 0 : 1 - clamp((amount - 0.36) / 0.39)
+  const close = g.inside
+    ? 0
+    : Math.max(1 - clamp((wallDistance - 0.36) / 0.39), Math.min(0.214, (wallDistance - amount) * 0.597))
   const pulse = g.brace > 1.06 ? Math.exp(-(g.brace - 1.06) * 11) * Math.sin((g.brace - 1.06) * 52) : 0
   pos.y +=
     Math.sin(pitch) * length * amount +
@@ -62,7 +65,7 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
     0.018 * pulse
   if (g.wet) pos.y = Math.min(pos.y, y + g.water - 0.14)
   const down = Math.atan2(pos.y - anchor.y - 0.09, Math.max(0.01, length * amount))
-  const tilt = g.inside ? pitch : clamp(pitch, down - 0.317, down + 0.315)
+  const tilt = g.inside ? pitch : clamp(pitch + (wallDistance - amount) * 0.346, down - 0.317, down + 0.315)
   camera.rotation.set(-tilt + 0.009 * pulse, -yaw, wave * 0.32, 'YXZ')
   if (g.phase === 'ascent' || g.phase === 'end') {
     pos.set(-1.65, 1.56 + Math.sin(g.age * 22) * 0.023, -5.61 - 0.09 * g.age)

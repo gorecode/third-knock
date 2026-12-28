@@ -297,3 +297,38 @@ test('spray forms independent jets with a dense base and fine droplets at differ
     assert.deepEqual(setupSpray().flight.array, flight.array)
   }
 })
+
+test('only a heavy strike throws up a sheet from its entry point, it follows the flood and collapses', () => {
+  for (const eco of [true, false]) {
+    const { frame, scene, g, camera, mirrors } = setup(eco)
+    const sheet = scene.getObjectByName('SplashCrown')
+    assert.ok(sheet?.isMesh && sheet.geometry.index.count > 240)
+    g.time = 8
+    frame.impact(-32, -2, 1.8)
+    frame.impact(26, 26, 1.15)
+    frame(g, camera)
+    assert.equal(sheet.visible, false)
+    frame.impact(31.3, 24.34, 1.8, 0.14)
+    frame(g, camera)
+    assert.equal(sheet.visible, true)
+    assert.equal(camera.layers.test(sheet.layers), true)
+    assert.equal(mirrors[0].layers.test(sheet.layers), false)
+    assert.deepEqual(sheet.position.toArray(), [31.3, level(31.3, 24.34, g.cycle), 24.34])
+    const elapsed = () => sheet.material.uniforms.elapsed.value
+    assert.ok(Math.abs(elapsed() - 0.14) < 1e-6)
+    g.time += 0.16
+    g.cycle = 0.62
+    frame(g, camera)
+    assert.equal(sheet.position.y, level(31.3, 24.34, g.cycle))
+    assert.ok(Math.abs(elapsed() - 0.3) < 1e-6)
+    g.time += 0.35
+    frame(g, camera)
+    assert.equal(sheet.visible, false)
+    frame.impact(31.3, 24.34, 1.8)
+    frame(g, camera)
+    assert.equal(sheet.visible, true)
+    g.start(true)
+    frame(g, camera)
+    assert.equal(sheet.visible, false)
+  }
+})

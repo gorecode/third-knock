@@ -97,8 +97,8 @@ vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye, vec3 pigment) {
   float sheen=mix(.42,.93,smoothstep(.48,.97,grazing));
   float peak=max(light.r,max(light.g,light.b));
   float veil=smoothstep(.04,.27,pigment.r-pigment.b);
-  vec3 membranes=rimFlux*veil*(.44+.56*grazing)*vec3(.18,.128,.097);
-  return membranes+light*(1.21*sheen/(1.+(2.44-1.42*sheen)*peak));
+  vec3 membranes=rimFlux*veil*(.154+.86*grazing*grazing)*vec3(.188,.143,.112);
+  return membranes+light*(1.21*sheen/(1.+(2.88-1.55*sheen)*peak));
 }
 #endif
 vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
@@ -109,7 +109,11 @@ vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
   float back=smoothstep(.03,.78,dot(wi,-eye));
   float edge=pow(1.-facing,3.8)*smoothstep(-.4,.48,dot(N,wi));
   float coat=(1.34-rough)*edge;
-  return vec3(.62,.95,.84)*rimFlux*back*coat*2.5/(1.+.193*r);
+  #ifdef CHITIN
+  coat*=1.-.72*smoothstep(.42,.91,N.y);
+  #endif
+  float glancing=smoothstep(.22,.88,1.-facing);
+  return vec3(.62,.95,.84)*rimFlux*back*coat*mix(1.05,2.41,glancing)/(1.+.204*r);
 }
 `
 

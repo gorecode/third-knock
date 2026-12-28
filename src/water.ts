@@ -252,6 +252,53 @@ function condensate(low: boolean) {
   return mesh
 }
 
+function splashCrown(low: boolean) {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(1, 1, low ? 116 : 224, 8),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      forceSinglePass: true,
+      uniforms: { elapsed: { value: 0 }, ruffles: params.ruffles, blackout: params.blackout },
+      vertexShader: `
+       uniform float elapsed;
+       varying vec3 sheet;
+       void main(){
+         float t=elapsed, u=uv.y, a=6.2831853*uv.x;
+         float rift=sin(9.*a+1.4)+.48*cos(21.*a-.6)+.25*sin(53.*a);
+         float speed=2.14+.41*rift+.28*cos(5.*a+.4);
+         float h=max(.0,t*(speed-4.9*t));
+         float s=u*(1.+.14*sin(11.*a+1.));
+         float r=.141+.46*t+(.064+.56*t)*s*s+.016*rift;
+         vec3 p=vec3(r*cos(a),h*u-.014,r*sin(a));
+         sheet=vec3(cos(a),sin(a),h)*vec3(1.,1.,u);
+         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+       }`,
+      fragmentShader: `
+       uniform float elapsed,blackout;
+       uniform sampler2D ruffles;
+       varying vec3 sheet;
+       void main(){
+         vec3 a=texture2D(ruffles,sheet.xy*.33+sheet.z*.4).rgb;
+         vec3 b=texture2D(ruffles,sheet.xy*.87+vec2(.45,-1.7)*sheet.z).rgb;
+         float breakup=fract(sin(dot(floor(sheet.xy*83.+sheet.z*117.),vec2(23.41,47.129)))*2731.24);
+         float tear=a.b*.51+b.b*.49+.22-1.06*sheet.z-.82*elapsed-.49*breakup;
+         float thin=smoothstep(.04,.31,tear)*smoothstep(.0,.046,sheet.z);
+         float sun=pow(max(0.,1.-1.6*abs(a.x-b.y)),6.);
+         vec3 color=mix(vec3(.033,.13,.117),vec3(.77,.94,.88),.014+.17*b.b+sun*.63);
+         gl_FragColor=vec4(color*blackout, thin*(.045+sun*.181)*(.1+breakup*2.));
+         #include <tonemapping_fragment>
+         #include <colorspace_fragment>
+       }`,
+    }),
+  )
+  mesh.name = 'SplashCrown'
+  mesh.layers.set(layer)
+  mesh.visible = false
+  return mesh
+}
+
 function droplets(low: boolean) {
   const geom = new T.InstancedBufferGeometry()
   const face = new T.PlaneGeometry(1, 1)
@@ -308,8 +355,8 @@ function droplets(low: boolean) {
         vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.65*seed.w));
         float rise=speed*age-4.9*age*age;
         vec4 pos=viewMatrix*vec4(source.x+spread.x,height[id]+rise,source.y+spread.y,1.);
-        float size=sqrt(source.w)*(.003+.012*flight.y+.008*surge*flight.y*flight.y);
-        vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*(.46+.34*surge));
+        float size=sqrt(source.w)*(.0028+.009*flight.y+.005*surge*flight.y*flight.y);
+        vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*(.45+.56*surge));
         offset=position.xy*2.;
         vec2 flung=stretch*position.xy;
         flung.x+=direction.y*(speed-9.8*age)*.68*position.y;
@@ -386,7 +433,8 @@ export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean
     })
   }
   const rain = condensate(software)
-  scene.add(spray.mesh, rain)
+  const crown = splashCrown(software)
+  scene.add(spray.mesh, rain, crown)
   const points: T.Vector4[] = []
   const impacts = params.wake.value
   const lastView = new T.Quaternion(),
@@ -427,6 +475,12 @@ export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean
       spray.height[i] = level(v.x, v.y, g.cycle)
     })
     spray.mesh.visible = impacts.some((v) => g.time - v.z < 0.87)
+    const strong = impacts.find((v) => v.w > 1.5 && g.time - v.z >= 0 && g.time - v.z < 0.59)
+    crown.visible = !!strong
+    if (strong) {
+      crown.position.set(strong.x, level(strong.x, strong.y, g.cycle), strong.y)
+      crown.material.uniforms.elapsed.value = g.time - strong.z
+    }
     const h = level(g.p.x, g.p.z, g.cycle)
     params.enabled.value = 0
     if (g.inside || g.wet || view.position.y <= h + 0.015) {

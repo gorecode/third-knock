@@ -432,3 +432,43 @@ test('right hand rises in anticipation only within reach of the powered switch, 
   for (let i = 0; i < 60; i++) draw()
   assert.ok(Math.abs(world('DHandR').y - idle.y) < 0.04)
 })
+
+test('after bracing for the switch, the glove has a shorter final reach even at ten frames per second', () => {
+  const { g, draw, world } = stage()
+  g.p = point(26.29, 25.92)
+  g.yaw = 1.15
+  const gap = () => world('DHandR', new V(-0.036, -0.138, -0.008)).distanceTo(pumpGrip(g, 'console'))
+  draw()
+  for (let i = 0; i < 10; i++) draw(0.1)
+  const ready = gap()
+  const gaps = [ready]
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 6; j++) g.step(1 / 60, new Set(i + j === 0 ? ['KeyE'] : []))
+    draw(0.1)
+    gaps.push(gap())
+  }
+  assert.ok(
+    ready < 0.58 &&
+      ready > 0.23 &&
+      gaps[3] < 0.02 &&
+      gaps[1] < ready &&
+      gaps[2] < gaps[1] &&
+      gaps[1] - gaps[2] < 0.33,
+    JSON.stringify(gaps),
+  )
+})
+test('on impact, the planted front shoulder settles past its initial height and supports the chest', () => {
+  const { g, draw, world } = stage()
+  g.beast = { ...arch }
+  g.p = point(26.29, 25.92)
+  const height = (t) => {
+    g.brace = t
+    g.time = 10 + t
+    draw()
+    return world('BBody', new V(-0.436, -0.072, 0)).y
+  }
+  const impact = height(strikeTime),
+    load = height(strikeTime + 0.28),
+    up = height(strikeTime + 0.89)
+  assert.ok(impact - load > 0.126 && up - load > 0.14, JSON.stringify({ impact, load, up }))
+})

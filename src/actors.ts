@@ -219,7 +219,8 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       curve(1.47, 1.26, Math.hypot(target.x, target.z)) *
       curve(-0.3, 0.15, target.x) *
       curve(0.92, 0.26, target.z)
-    const prepare = g.power && g.primed && !g.walking && age > 2.0 ? near : 0
+    const idle = g.power && g.primed && !g.walking && age > 2 && g.pump
+    const prepare = age <= 0.26 ? ready : idle ? near : 0
     ready = mix(ready, prepare, 1 - Math.exp(-dt * 5))
     const reach = near * (1 - curve(0.73, 1.53, age)) * curve(0, 0.26, age)
     const valve = g.action === 'valve' ? curve(0, 0.28, g.hold) : 0
@@ -297,7 +298,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
         wrist.z -= 0.234 * ready
         a.hand.rotation.x += 0.38 * ready
       }
-      if (s > 0 && (reach > 0 || valve > 0)) {
+      if (s > 0 && (ready > 0.001 || reach > 0 || valve > 0)) {
         const turningValve = valve > 0
         const rotation = turningValve
           ? new Q().setFromAxisAngle(new V(1, 0, 0), 1.28)
@@ -308,7 +309,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
           ? local(root, new V(32 + 0.51 * sin(cir), 1.33 + 0.51 * cos(cir), -2.94))
           : target
         aim.sub(gripPoint.clone().applyQuaternion(rotation))
-        const weight = Math.max(reach, valve)
+        const weight = Math.max(reach + (1 - reach) * 0.562 * curve(0, 1, ready), valve)
         wrist.lerp(aim, weight)
         a.hand.quaternion.slerp(rotation, weight)
       }
@@ -403,7 +404,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const surge = curve(0.68, strikeTime, t) * (1 - curve(1.51, releaseTime, t))
     // The paw stops first. The shoulder travels on, then pushes the thorax off the fixed paw.
     const load =
-      curve(strikeTime - 0.205, strikeTime + 0.25, t) * (1 - curve(strikeTime + 0.39, releaseTime - 0.04, t))
+      curve(strikeTime - 0.073, strikeTime + 0.32, t) * (1 - curve(strikeTime + 0.39, releaseTime - 0.04, t))
     const recoil = t > strikeTime ? sin((t - strikeTime) * 18) * Math.exp(-5 * (t - strikeTime)) : 0
     const beat = (gait * PI) / stepLength
     const moving = pace * (1 - lock)
@@ -416,7 +417,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         (0.034 - 0.024 * lock) * sin(g.time * 3.1) +
         0.188 * windup -
         0.043 * slam -
-        0.137 * load -
+        0.178 * load -
         0.035 * recoil,
       0.07 - 0.178 * sin(beat * 2 - 0.18) * moving + 0.24 * surge - 0.15 * windup + 0.151 * load,
     )
@@ -425,10 +426,10 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         0.113 * cos(beat * 2 - 0.29) * moving -
         0.15 * windup +
         0.036 * slam -
-        0.043 * load -
+        0.087 * load -
         0.031 * recoil,
       0.093 * sin(beat + 0.31) * moving + 0.074 * lock + 0.08 * windup - 0.027 * slam - 0.055 * load,
-      0.171 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.208 * load + 0.037 * recoil,
+      0.171 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.234 * load + 0.037 * recoil,
     )
     const waterAtStrike = level(strike.x, strike.z, g.cycle)
     if (previous < strikeTime && t >= strikeTime) impact(strike.x, strike.z, 1.8, t - strikeTime)
@@ -501,7 +502,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
           knee.lerp(
             new V(
               -1.42 - 0.23 * windup - 0.082 * load,
-              1.55 + 0.45 * windup - 0.106 * slam - 0.161 * load,
+              1.55 + 0.45 * windup - 0.106 * slam - 0.24 * load,
               0.662 + 0.225 * surge + 0.157 * load,
             ),
             lock,

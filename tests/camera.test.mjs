@@ -115,3 +115,27 @@ test('the free shoulder puts the crown in the upper third, clear of the service 
   const crown = new Vector3(g.p.x, 1.81, g.p.z).project(camera)
   assert.ok(crown.x < -0.68 && crown.x > -0.78 && crown.y > 0.39 && crown.y < 0.56, JSON.stringify(crown))
 })
+
+test('pivoting into the lower passage with a hunter at the camera keeps the running shoulder in view', () => {
+  const g = new Game()
+  g.start(true)
+  g.mode = 'chase'
+  g.p = point(17.6, 22.3)
+  g.pitch = 0.085
+  g.running = g.walking = true
+  for (const z of [23.9, 24.3, 25.1, 26.2]) {
+    g.beast = point(18.9, z)
+    for (let i = 0; i < 21; i++) {
+      g.yaw = 1.86 - i * 0.1
+      shoulderView(g, camera)
+      camera.updateMatrixWorld()
+      const shoulder = new Vector3(
+        g.p.x + 0.23 * Math.cos(g.yaw),
+        1.405,
+        g.p.z + 0.23 * Math.sin(g.yaw),
+      ).project(camera)
+      assert.ok(Math.abs(shoulder.y) < 0.64 && Math.abs(shoulder.x) < 0.8, JSON.stringify({ z, i, shoulder }))
+      assert.ok(clear(g.p, camera.position, 0.18))
+    }
+  }
+})

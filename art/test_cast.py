@@ -28,6 +28,24 @@ class RigValidation(unittest.TestCase):
             self.assertGreaterEqual(len(rim), 36)
             self.assertTrue(min(x for x,z in rim)<-.12 and max(x for x,z in rim)>.12)
 
+    def test_elbow_lining_covers_both_ends_of_each_joint(self):
+        from mathutils.bvhtree import BVHTree
+        checked = 0
+        for part in self.parts:
+            if part.name[1:-1] not in ("Arm", "Fore") or part.name[0] not in "DM":
+                continue
+            tree = BVHTree.FromPolygons(part.points, part.quads)
+            fore = part.name[1:-1] == "Fore"
+            axis = -1 if fore else 1
+            for x in (-0.028, -0.009, 0.006, 0.028):
+                for z in (-0.022, -0.005, 0.016):
+                    start = (x, 0.32 if fore else -1.32, z)
+                    point, normal, _, _ = tree.ray_cast(start, (0, axis, 0), 0.295)
+                    self.assertIsNotNone(point, (part.name, start))
+                    self.assertLess(normal.y * axis, -0.15)
+                    checked += 1
+        self.assertEqual(checked, 96)
+
     def test_hunter_has_pale_plate_edges_and_separate_fangs(self):
         body = next(p for p in self.parts if p.name == "BBody")
         for side in (-1, 1):

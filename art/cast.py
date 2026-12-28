@@ -544,6 +544,19 @@ def helmet():
 
 
 def sleeve(part, diver, fore):
+    pad = [
+        (-1.209, 0.0001),
+        (-1.206, 0.037),
+        (-1.193, 0.059),
+        (-1.155, 0.078),
+        (-1.102, 0.089),
+        (-1.064, 0.098),
+        (-1.034, 0.099),
+        (-0.993, 0.087),
+    ]
+    if fore:
+        pad = [(-1 - y, 0.91 * r) for y, r in reversed(pad)]
+    part.lathe(rubber, origin, pad, n=24 if diver else 16, rgb=gray(0.74), twist=pi)
     if fore:
         rows = [
             (-1.07, 0.041, 0.039, 0, 0),

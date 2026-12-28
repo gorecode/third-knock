@@ -96,7 +96,7 @@ const surface = new T.ShaderMaterial({
       vec3 a=texture2D(ruffles,p*.28+vec2(.042,-.059)*time).rgb-.5;
       vec3 b=texture2D(ruffles,p.yx*vec2(.47,.72)-vec2(.065,.024)*time).rgb-.5;
       vec3 c=texture2D(ruffles,p*vec2(2.8,1.96)+vec2(.15,.14)*time+.026*b.xy).rgb-.5;
-      vec2 slope=.067*a.xy+.061*b.yx+.082*c.xy;
+      vec2 slope=.062*a.xy+.062*b.yx+.077*c.xy;
       float foam=0.;
       #ifdef ECONOMY
         const int activeWaves=${count / 2};
@@ -116,7 +116,7 @@ const surface = new T.ShaderMaterial({
           float amp=envelope*exp(-abs(t)*5.5)*(.82+.6*a.z+.49*c.y);
           float k=sin(t*34.)+.52*sin(t*64.);
           slope+=delta/max(.01,r)*.18*amp*k;
-          float froth=.14+.74*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
+          float froth=.14+.70*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
           foam+=froth*amp*max(0.,k+1.04*c.z-.74)*.33;
           foam+=froth*amp*max(0.,.39+.65*a.z+1.6*b.z)*.38;
           foam+=froth*envelope*max(.0,.98-r*2.7)*clamp(.24+c.x+c.y,0.,1.)*(1.-smoothstep(0.,.5,age));
@@ -127,7 +127,7 @@ const surface = new T.ShaderMaterial({
       vec4 projected=mirror*vec4(surface,1.);
       vec2 uv=projected.xy/max(.02,projected.w)*.5+.5;
       vec3 bend=mat3(viewMatrix)*vec3(slope.x,0.,slope.y);
-      uv+=vec2(.24*bend.x,.95*bend.z)*clamp(4.6/d,.16,1.);
+      uv+=vec2(.18*bend.x,.74*bend.z)*clamp(4.6/d,.16,1.);
       vec2 border=min(uv,1.-uv);
       float visibility=enabled*smoothstep(-.003,.064,min(border.x,border.y));
       vec3 reflection=texture2D(image,clamp(uv,.001,.999)).rgb;
@@ -305,7 +305,7 @@ function droplets(low: boolean) {
         float age=time-source.z-flight.x;
         float surge=smoothstep(1.24,1.76,source.w);
         float speed=sqrt(source.w)*(.66+1.98*seed.z)*(1.+surge*.19);
-        vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.78*seed.w));
+        vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.65*seed.w));
         float rise=speed*age-4.9*age*age;
         vec4 pos=viewMatrix*vec4(source.x+spread.x,height[id]+rise,source.y+spread.y,1.);
         float size=sqrt(source.w)*(.003+.012*flight.y+.008*surge*flight.y*flight.y);
@@ -324,7 +324,7 @@ function droplets(low: boolean) {
       void main(){
         float r=dot(offset,offset);
         float a=1.-smoothstep(.24,1.,r);
-        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint*.76);
+        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint*.81);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

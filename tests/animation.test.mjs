@@ -373,3 +373,62 @@ test('the wrist releases in an arc over successive frames, never dropping the ha
   assert.ok(samples[25].distanceTo(samples.at(-1)) > 0.125)
   assert.ok(samples.at(-1).distanceTo(held) > 0.54)
 })
+test('in deep water a moving hook splashes on entry, before hitting bottom, never on a submerged step', () => {
+  const { g, node, world, hits, draw } = stage()
+  const hooks = ['HookL0', 'HookL1', 'HookL2', 'HookR0', 'HookR1', 'HookR2']
+  const tips = () => hooks.map((id) => world(id, new V(0, -0.254, 0.328)))
+  g.p = point(16, 6)
+  g.beast = point(16, 25)
+  g.waypoint = point(16, 10)
+  g.cycle = 0.68
+  draw()
+  const reached = new Set()
+  for (let i = 0; i < 31; i++) {
+    const before = tips()
+    g.time += 1 / 12
+    g.gait += 2.63 / 12
+    g.beast.z -= 2.63 / 12
+    hits.length = 0
+    draw(1 / 12)
+    const after = tips()
+    for (const [x, z, strength, age] of hits) {
+      assert.ok(age >= 0 && age <= 1 / 12)
+      const id = before.findIndex(
+        (v, j) =>
+          v
+            .clone()
+            .lerp(after[j], 1 - age * 12)
+            .distanceTo(new V(x, level(x, z, g.cycle), z)) < 0.002,
+      )
+      assert.ok(id >= 0 && before[id].y > after[id].y)
+      assert.ok(strength > 0 && strength < 1.8)
+      reached.add(id)
+    }
+  }
+  assert.equal(reached.size, 6)
+  g.cycle = 0
+  for (let i = 0; i < 35; i++) {
+    g.gait += 0.05
+    g.beast.z -= 0.05
+    hits.length = 0
+    draw(0.02)
+    assert.equal(hits.length, 0)
+  }
+  assert.ok(node('Hunter').visible)
+})
+test('right hand rises in anticipation only within reach of the powered switch, then settles near the hip', () => {
+  const { g, draw, world } = stage()
+  g.p = point(26.29, 25.92)
+  g.yaw = 1.15
+  g.power = false
+  draw()
+  const idle = world('DHandR')
+  g.power = true
+  draw()
+  assert.ok(world('DHandR').distanceTo(idle) < 0.05)
+  for (let i = 0; i < 42; i++) draw()
+  assert.ok(world('DHandR').y > idle.y + 0.14)
+  g.yaw += Math.PI
+  for (let i = 0; i < 60; i++) draw()
+  assert.ok(Math.abs(world('DHandR').y - idle.y) < 0.04)
+})

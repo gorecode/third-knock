@@ -204,7 +204,8 @@ async function look(yaw, pitch = 0.13, smooth = false, tries = 3) {
   mx += Math.round(delta / 0.0026)
   my += Math.round((pitch - initial.pitch) / 0.0023)
   const sample = log.findLast((e) => e.kind === 'fps')
-  const steps = sample ? Math.min(7, Math.max(1, Math.round((sample.frames * 310) / sample.duration))) : 1
+  const turnMs = Math.abs(delta) > 1.65 ? 540 : 310
+  const steps = sample ? Math.min(9, Math.max(1, Math.round((sample.frames * turnMs) / sample.duration))) : 1
   await page.mouse.move(mx, my, { steps: smooth ? steps : 1 })
   const aligned = (s) => Math.cos(yaw - s.yaw) > 0.99998 && Math.abs(pitch - s.pitch) < 0.005
   const s = await until(aligned, 380).catch(() => state())

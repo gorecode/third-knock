@@ -45,7 +45,7 @@ export function parts(source: Object3D): Part {
             `
           vec3 toEye=vViewPosition*mat3(viewMatrix);
           #ifdef CHITIN
-          outgoingLight=shellFinish(outgoingLight,normal,vViewPosition);
+          outgoingLight=shellFinish(outgoingLight,normal,vViewPosition,diffuseColor.rgb);
           #endif
           outgoingLight+=backScatter(cameraPosition-toEye,normal*mat3(viewMatrix),normalize(toEye),roughnessFactor);
           #include <opaque_fragment>

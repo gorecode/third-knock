@@ -170,6 +170,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     run = 0,
     drag = 0,
     crouch = 0,
+    ready = 0,
     yaw = 0,
     torsion = 0,
     lag = 0,
@@ -192,7 +193,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       p = g.p
     if (reset || root.position.distanceToSquared(new V(p.x, terrain(p.x, p.z), p.z)) > 4) {
       yaw = g.yaw
-      stride = run = drag = crouch = lag = velocity = torsion = 0
+      stride = run = drag = crouch = ready = lag = velocity = torsion = 0
       for (const a of h.sides) a.planted = false
     }
     stride = mix(stride, Number(g.walking), 1 - Math.exp(-11 * dt))
@@ -218,6 +219,8 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       curve(1.47, 1.26, Math.hypot(target.x, target.z)) *
       curve(-0.3, 0.15, target.x) *
       curve(0.92, 0.26, target.z)
+    const prepare = g.power && g.primed && !g.walking && age > 2.0 ? near : 0
+    ready = mix(ready, prepare, 1 - Math.exp(-dt * 5))
     const reach = near * (1 - curve(0.73, 1.53, age)) * curve(0, 0.26, age)
     const valve = g.action === 'valve' ? curve(0, 0.28, g.hold) : 0
     const cir = g.pressure * PI * 6
@@ -289,6 +292,11 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
           s * 0.157 * turn,
       )
       a.hand.rotation.set(0.37 + 0.29 * run - 0.15 * swing * stride, 0.13 * s, s * 0.08)
+      if (s > 0) {
+        wrist.y += 0.239 * ready
+        wrist.z -= 0.234 * ready
+        a.hand.rotation.x += 0.38 * ready
+      }
       if (s > 0 && (reach > 0 || valve > 0)) {
         const turningValve = valve > 0
         const rotation = turningValve
@@ -526,12 +534,22 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         const drift = angle(yaw + twist - a.lastYaw)
         twist += clamp(drift, -dt * 7, dt * 7) - drift
       }
+      const surfaceY = level(foot.x, foot.z, g.cycle)
+      const deepStep = surfaceY - terrain(foot.x, foot.z) > 0.19
+      if (deepStep && !jumped && lock < 0.01 && pace > 0.03) {
+        const prev = a.lastTip
+        const height = prev.y - level(prev.x, prev.z, g.cycle)
+        if (height > 0 && foot.y <= surfaceY && prev.y > foot.y) {
+          const f = height / (height + surfaceY - foot.y)
+          impact(mix(prev.x, foot.x, f), mix(prev.z, foot.z, f), 1.15, dt * (1 - f))
+        }
+      }
       a.lastTip.copy(foot)
       a.lastYaw = twist + yaw
       if (planting && !a.planted) a.anchorYaw = a.lastYaw
       a.planted = planting
       if (a.pending && planting && foot.distanceToSquared(a.anchor) < 1e-6) {
-        impact(foot.x, foot.z, 1.15)
+        if (!deepStep) impact(foot.x, foot.z, 1.15)
         a.pending = false
       }
       const tip = local(root, foot)

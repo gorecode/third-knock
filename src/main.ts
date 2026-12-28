@@ -25,7 +25,17 @@ const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(49, 16 / 9, 0.045, 41)
 scene.background = new T.Color(0x05181c)
 scene.fog = new T.FogExp2(0x03141c, 0.047)
-const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+function initGraphics() {
+  try {
+    return new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+  } catch (error) {
+    el('story').textContent =
+      'Браузер не смог запустить WebGL 2. Проверьте аппаратное ускорение и перезагрузите страницу.'
+    button.textContent = 'Графика недоступна'
+    throw error
+  }
+}
+const renderer = initGraphics()
 const gl = renderer.getContext()
 const info = gl.getExtension('WEBGL_debug_renderer_info')
 const driver = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown'
@@ -45,6 +55,7 @@ function size() {
 size()
 window.addEventListener('resize', size)
 const cast = await loadCast().catch((error) => {
+  button.textContent = 'Модель недоступна'
   el('story').textContent = 'Не удалось загрузить модель. Проверьте cast.glb и обновите страницу.'
   throw error
 })

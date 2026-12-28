@@ -92,7 +92,7 @@ void main(){
     col+=emit[i]*(fall*ndl/(dd+.13))*(diffuse+F*gloss);
   }
   #ifdef CHITIN
-    col=shellFinish(col,N,v*d);
+    col=shellFinish(col,N,v*d,base);
   #endif
   col+=lamp*tint*mix(.08,1.,light);
   #ifdef PANEL

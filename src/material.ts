@@ -89,14 +89,16 @@ function wornEnamel() {
 export const edgeLight = `uniform vec3 rimLight;
 uniform float rimFlux;
 #ifdef CHITIN
-vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye) {
+vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye, vec3 pigment) {
   float d=length(eye);
   float mask=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   if(mask>smoothstep(.72,1.21,d)) discard;
   float grazing=1.-abs(dot(normalView,eye/max(.001,d)));
   float sheen=mix(.42,.93,smoothstep(.48,.97,grazing));
   float peak=max(light.r,max(light.g,light.b));
-  return light*(1.18*sheen/(1.+(1.36-.79*sheen)*peak));
+  float veil=smoothstep(.04,.27,pigment.r-pigment.b);
+  vec3 membranes=rimFlux*veil*(.44+.56*grazing)*vec3(.18,.128,.097);
+  return membranes+light*(1.21*sheen/(1.+(2.44-1.42*sheen)*peak));
 }
 #endif
 vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
@@ -107,7 +109,7 @@ vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
   float back=smoothstep(.03,.78,dot(wi,-eye));
   float edge=pow(1.-facing,3.8)*smoothstep(-.4,.48,dot(N,wi));
   float coat=(1.34-rough)*edge;
-  return vec3(.62,.95,.84)*rimFlux*back*coat*2.97/(1.+.193*r);
+  return vec3(.62,.95,.84)*rimFlux*back*coat*2.5/(1.+.193*r);
 }
 `
 

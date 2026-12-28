@@ -113,10 +113,10 @@ const surface = new T.ShaderMaterial({
         float envelope=source.w*(1.-smoothstep(.0,2.25,age));
         if(crest<.33){
           float t=crest+.069*b.y+.095*a.z;
-          float amp=envelope*exp(-abs(t)*5.5);
+          float amp=envelope*exp(-abs(t)*5.5)*(.82+.6*a.z+.49*c.y);
           float k=sin(t*34.)+.52*sin(t*64.);
           slope+=delta/max(.01,r)*.18*amp*k;
-          float froth=.15+.85*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
+          float froth=.14+.74*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
           foam+=froth*amp*max(0.,k+1.04*c.z-.74)*.33;
           foam+=froth*amp*max(0.,.39+.65*a.z+1.6*b.z)*.38;
           foam+=froth*envelope*max(.0,.98-r*2.7)*clamp(.24+c.x+c.y,0.,1.)*(1.-smoothstep(0.,.5,age));
@@ -131,7 +131,7 @@ const surface = new T.ShaderMaterial({
       vec2 border=min(uv,1.-uv);
       float visibility=enabled*smoothstep(-.003,.064,min(border.x,border.y));
       vec3 reflection=texture2D(image,clamp(uv,.001,.999)).rgb;
-      vec3 water=vec3(.002,.009,.009)*blackout;
+      vec3 water=vec3(.002,.006,.006)*blackout;
       if(visibility>.01 && p.x>18. && p.y>13.){
         float depthZ=texture2D(reflectedDepth,uv).r;
         vec4 endPoint=worldFromMirror*vec4(vec3(uv,depthZ)*2.-1.,1.);
@@ -142,10 +142,10 @@ const surface = new T.ShaderMaterial({
         float along=dot(relative,ray);
         vec3 off=relative-ray*along;
         float shaft=exp2(-dot(off,off)*.55)*smoothstep(-2.,1.4,len-along);
-        reflection+=vec3(.033,.068,.052)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
+        reflection+=vec3(.022,.048,.042)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
       }
       vec3 radiance=mix(water*1.55,reflection,visibility);
-      radiance*=vec3(.77,.94,.87)*(.45+.64*fresnel);
+      radiance*=vec3(.77,.92,.86)*(.35+.67*fresnel);
       float keySpot=glitter(key,N,V);
       radiance+=blackout*(keyTint*keySpot+vec3(1.,.345,.075)*glitter(warm,N,V)*smoothstep(18.,26.,p.x));
       vec2 h=p-hunter.xz,q=p-diver.xz;
@@ -304,11 +304,11 @@ function droplets(low: boolean) {
         vec2 direction=vec2(cos(seed.y),sin(seed.y));
         float age=time-source.z-flight.x;
         float surge=smoothstep(1.24,1.76,source.w);
-        float speed=sqrt(source.w)*(.72+2.16*seed.z)*(1.+surge*.19);
-        vec2 spread=direction*sqrt(source.w)*(.062+age*(.3+1.25*seed.w));
+        float speed=sqrt(source.w)*(.66+1.98*seed.z)*(1.+surge*.19);
+        vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.78*seed.w));
         float rise=speed*age-4.9*age*age;
         vec4 pos=viewMatrix*vec4(source.x+spread.x,height[id]+rise,source.y+spread.y,1.);
-        float size=sqrt(source.w)*(.003+.014*flight.y+.010*surge*flight.y*flight.y);
+        float size=sqrt(source.w)*(.003+.012*flight.y+.008*surge*flight.y*flight.y);
         vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*(.46+.34*surge));
         offset=position.xy*2.;
         vec2 flung=stretch*position.xy;
@@ -324,7 +324,7 @@ function droplets(low: boolean) {
       void main(){
         float r=dot(offset,offset);
         float a=1.-smoothstep(.24,1.,r);
-        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint*.93);
+        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint*.76);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

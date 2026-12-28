@@ -327,7 +327,7 @@ function guide(g: T.Group, x: number, y: number, z: number, yaw: number) {
   for (const a of sides) {
     bolt(marker, 0.302 * a, 0, 0.031, 0.023)
     for (const n of [0, 1]) {
-      box(marker, n * 0.205 - 0.11, a * 0.068, 0.031, 0.197, 0.052, 0.022, 0xffb543, 0.91).rotation.z =
+      box(marker, n * 0.205 - 0.11, a * 0.068, 0.031, 0.197, 0.052, 0.022, 0xffb543, 0.62).rotation.z =
         a * 0.79
     }
   }
@@ -335,15 +335,25 @@ function guide(g: T.Group, x: number, y: number, z: number, yaw: number) {
 
 function escapeLights(g: T.Group) {
   const diagonal = group(g, 30.573, 0, 20.915, -0.565)
-  portal(diagonal, 2.52, 3.519, 0, 0.144, 0.186, gunmetal)
-  portal(diagonal, 2.52, 3.518, 0.109, 0.081, 0.073, iron)
+  portal(diagonal, 2.52, 3.368, 0, 0.308, 0.39, gunmetal)
+  portal(diagonal, 2.392, 3.246, 0.226, 0.061, 0.08, iron)
   box(diagonal, 0, 3.934, 0, 5.08, 0.479, 0.125, gunmetal)
   for (const s of sides) {
     box(diagonal, 2.54 * s, 4.117, 0, 0.16, 2, 0.21, iron)
     for (let i = 0; i < 4; i++) bolt(diagonal, 2.514 * s, 1.42 + 0.445 * i, 0.146, 0.039)
-    tube(diagonal, 2.43 * s, 2.704, 0.032, 0.021, 0.874, amber, 1.7)
-    for (const y of [2.236, 3.168]) tube(diagonal, 2.43 * s, y, 0.032, 0.042, 0.087, gunmetal)
+    tube(diagonal, 2.39 * s, 2.704, 0.209, 0.021, 0.874, amber, 1.7)
+    for (const y of [2.236, 3.168]) tube(diagonal, 2.39 * s, y, 0.209, 0.042, 0.087, gunmetal)
   }
+  for (const z of [16.9, 14.4]) {
+    const rib = group(g, 32, 0, z)
+    portal(rib, 3.713, 3.45, 0, 0.275, 0.397, gunmetal)
+    portal(rib, 3.62, 3.337, 0.203, 0.07, 0.092, iron)
+    for (const side of sides) {
+      box(rib, 3.63 * side, 2.185, 0.0, 0.24, 0.816, 0.467, black)
+      bolt(rib, 3.635 * side, 1.948, 0.247, 0.043)
+    }
+  }
+  cage(g, 35.13, 2.39, 13.87)
   guide(g, 32.587, 2.586, 22.742, -0.98)
   for (const z of [16.674, 12.76, 8.85]) {
     guide(g, 35.42, 2.256, z, -half)
@@ -362,7 +372,26 @@ function escapeLights(g: T.Group) {
   }
 }
 
+export function riser(g: T.Group) {
+  const branch = group(g, 28.42, 3.207, 21.21)
+  const bend = [
+    [0, 0, -1.34],
+    [0, 0, -0.55],
+    [0, 0, 0.39],
+  ]
+  for (let i = 0; i <= 6; i++) {
+    const a = (half * i) / 6
+    bend.push([0, 0.42 * (1 - Math.cos(a)), 0.52 + 0.42 * Math.sin(a)])
+  }
+  bend.push([0, 1.06, 0.94], [0, 2.1, 0.94])
+  cable(branch, 0.255, 0x5c6664, bend, 32)
+  compression(branch, 0, 0, 0.19, 0.246, true)
+  compression(branch, 0, 0.785, 0.94, 0.246, true).rotation.x = half
+  for (const z of [-0.67, 0.43]) face(branch, 0, 0, z, 0.255, 0.036, oxide)
+  return branch
+}
 function sluice(g: T.Group) {
+  riser(g)
   escapeLights(g)
   const frame = group(g, 33, 0, 25.45, -half)
   portal(frame, 2.367, 3.87, 0, 0.373, 0.513, gunmetal)

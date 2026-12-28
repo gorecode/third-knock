@@ -118,3 +118,12 @@ test('station moves the fuse to the generator, lifts the seal, times the local l
   frame(game)
   assert.ok(fuse.visible && fuse.position.x === -32 && !lamp.visible)
 })
+test('the high pressure elbow stays clear of the walking lane and camera above the lower junction', async () => {
+  const { Group, Box3 } = await import('three')
+  const { riser } = await import('../src/industry.ts')
+  const elbow = riser(new Group())
+  const bounds = new Box3().setFromObject(elbow)
+  assert.ok(bounds.min.y > 2.65 && bounds.max.y > 4.65)
+  assert.ok(bounds.min.z < 20 && bounds.max.z > 22)
+  assert.equal(bounds.intersectsBox(new Box3(new Vector3(20, 0, 20), new Vector3(33, 2.52, 28))), false)
+})

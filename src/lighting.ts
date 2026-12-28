@@ -62,7 +62,7 @@ function reflectionProbes() {
 }
 
 const cold = 0xc6ffeb,
-  amber = 0xffac55
+  amber = 0xff9f49
 type Lamp = {
   x: number
   y: number
@@ -73,7 +73,7 @@ type Lamp = {
   pump?: boolean
 }
 const fixtures: Lamp[] = [
-  { x: 34.68, y: 2.52, z: 19.92, color: amber, intensity: 33, range: 10 },
+  { x: 34.68, y: 2.52, z: 19.92, color: amber, intensity: 24, range: 10 },
   { x: 26, y: 3.58, z: 26, color: 0xffdfad, intensity: 31, range: 7, pump: true },
   { x: 35.5, y: 2.72, z: 25.48, color: cold, intensity: 28, range: 9 },
   { x: 4, y: 2.48, z: -6.5, color: 0x90eeff, intensity: 37, range: 9 },
@@ -130,7 +130,7 @@ export function lighting(scene: T.Scene, renderer: T.WebGLRenderer, software: bo
     fog.color.setHex(g.wet ? 0x114543 : 0x101c1c).multiplyScalar(blackout)
     fog.density = g.wet ? 0.176 : 0.055
     sky.intensity = blackout * (g.wet ? 0.4 : 0.23)
-    scene.environmentIntensity = blackout * (g.wet ? 0.27 : 0.64)
+    scene.environmentIntensity = blackout * (g.wet ? 0.27 : 0.64 - 0.13 * fork)
     camera.getWorldDirection(direction)
     const base = terrain(x, z)
     const top = g.inside ? 3.62 : 4.04
@@ -153,7 +153,7 @@ export function lighting(scene: T.Scene, renderer: T.WebGLRenderer, software: bo
     hand.z += Math.sin(g.yaw) * 1.13
     harness.position.copy(hand)
     harness.color.setHex(g.wet ? 0xa4ffff : 0xffead2)
-    harness.intensity = blackout * mix(4.1, 2.9, cabin) * (1 - 0.26 * fork * (1 - pumpLamp))
+    harness.intensity = blackout * mix(4.1, 2.9, cabin) * (1 - 0.37 * fork * (1 - pumpLamp))
     const weighted = fixtures
       .map((fixture) => {
         const distance = Math.hypot(x - fixture.x, z - fixture.z)

@@ -218,7 +218,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       curve(1.47, 1.26, Math.hypot(target.x, target.z)) *
       curve(-0.3, 0.15, target.x) *
       curve(0.92, 0.26, target.z)
-    const reach = near * (1 - curve(0.73, 1.18, age)) * curve(0, 0.26, age)
+    const reach = near * (1 - curve(0.73, 1.53, age)) * curve(0, 0.26, age)
     const valve = g.action === 'valve' ? curve(0, 0.28, g.hold) : 0
     const cir = g.pressure * PI * 6
     const breathe = sin(t * 2.35)
@@ -402,7 +402,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const surface = level(b.x, b.z, g.cycle) - root.position.y
     const height = g.power ? 1.52 + clamp(surface) * 0.31 : 0.555
     body.position.set(
-      -0.205 * sin(beat - 0.18) * moving + 0.282 * lock + 0.089 * windup - 0.05 * slam - 0.292 * load,
+      -0.241 * sin(beat - 0.18) * moving + 0.235 * lock + 0.089 * windup - 0.05 * slam - 0.353 * load,
       mix(height, 2.027, lock) -
         0.162 * cos(beat * 2 - 0.65) * moving +
         (0.034 - 0.024 * lock) * sin(g.time * 3.1) +
@@ -420,7 +420,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         0.043 * load -
         0.031 * recoil,
       0.093 * sin(beat + 0.31) * moving + 0.074 * lock + 0.08 * windup - 0.027 * slam - 0.055 * load,
-      0.147 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.184 * load + 0.037 * recoil,
+      0.171 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.208 * load + 0.037 * recoil,
     )
     const waterAtStrike = level(strike.x, strike.z, g.cycle)
     if (previous < strikeTime && t >= strikeTime) impact(strike.x, strike.z, 1.8, t - strikeTime)
@@ -505,13 +505,13 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
             new V(
               arch.x + (rear ? 1.32 : -0.76),
               Math.max(0.06, surface - 0.33),
-              arch.z + s * (rear ? 1.34 : 1.61),
+              arch.z + s * (rear ? 1.14 : 1.67),
             ),
             lock,
           )
           knee.lerp(
             new V(
-              s * (rear ? 1.63 : 1.55),
+              s * (rear ? 1.42 : 1.55),
               (rear ? 1.93 : 1.486) + 0.053 * windup - 0.05 * slam,
               rear ? -0.935 : 0.339,
             ),

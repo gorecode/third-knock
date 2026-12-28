@@ -290,7 +290,7 @@ test('the thorax continues onto the planted claw, loads its shoulder and lifts a
   const recovery = pose(strikeTime + 0.76)
   assert.ok(recovery.x > load.x + 0.1 && recovery.y > load.y + 0.045)
   assert.ok(recovery.x < rest.x - 0.06)
-  assert.ok(Math.abs(load.x) < 0.065)
+  assert.ok(load.x < -0.07 && load.x > -0.18)
 })
 test('running hunter brakes and pushes through each tripod with the rear hook trailing the forehook', () => {
   const { g, draw, world, hits } = stage()
@@ -352,4 +352,24 @@ test('all six claws stay planted after touchdown even when the display updates o
     }
   }
   assert.equal(tested.size, 6)
+})
+test('the wrist releases in an arc over successive frames, never dropping the hand with the switch', () => {
+  const { g, draw, world } = stage()
+  g.p = point(26.29, 25.92)
+  g.yaw = 1.15
+  draw()
+  g.use('pump')
+  const grip = () => world('DHandR', new V(-0.036, -0.138, -0.008))
+  const samples = []
+  for (let i = 0; i < 100; i++) {
+    g.step(1 / 60)
+    draw()
+    if (i > 41) samples.push(grip())
+  }
+  const motion = samples.slice(1).map((v, i) => v.distanceTo(samples[i]))
+  assert.ok(Math.max(...motion) < 0.04, Math.max(...motion).toString())
+  const held = samples[0]
+  assert.ok(held.distanceTo(samples[25]) > 0.22)
+  assert.ok(samples[25].distanceTo(samples.at(-1)) > 0.125)
+  assert.ok(samples.at(-1).distanceTo(held) > 0.54)
 })

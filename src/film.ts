@@ -138,6 +138,18 @@ float contact(float z,float seed){
 uniform sampler2D bloomTex;
 void main(){
  vec3 color=texture2D(baseTex,v).rgb;
+ #if FILTER_EDGES
+ vec3 N=texture2D(baseTex,v+vec2(.0,pixel.y)).rgb;
+ vec3 S=texture2D(baseTex,v-vec2(.0,pixel.y)).rgb;
+ vec3 E=texture2D(baseTex,v+vec2(pixel.x,.0)).rgb;
+ vec3 W=texture2D(baseTex,v-vec2(pixel.x,.0)).rgb;
+ vec3 luma=vec3(.25,.65,.1);
+ vec2 slope=vec2(dot(E-W,luma),dot(N-S,luma));
+ float weight=smoothstep(.15,.83,length(slope)/(.035+dot(color,luma)));
+ vec2 tangent=vec2(-slope.y,slope.x)/max(.0001,length(slope));
+ vec3 adjacent=texture2D(baseTex,v+tangent*pixel*.72).rgb+texture2D(baseTex,v-tangent*pixel*.72).rgb;
+ color=mix(color, .5*adjacent,weight*.58);
+ #endif
  float z=eyeDepth(v);
  vec3 ray=(rayMatrix*vec4(v*2.-1.,0.,1.)).xyz;
  float jitter=rand21(gl_FragCoord.xy);
@@ -153,12 +165,12 @@ void main(){
 
    mist*=.48+.92*fb(stop*.4+dir*27.+vec3(.0,-time*.33,time*.16));
  }
- color+=vec3(.59,1.,.84)*mist*.9;
+ color+=vec3(.65,1.,.82)*mist*1.14;
  color+=texture2D(bloomTex,v).rgb*.215;
  vec2 shift=(v-.5)*vec2(1.09,.95);
  float vignette=1.-.63*smoothstep(.04,.58,dot(shift,shift));
  color*=exposure*vignette;
- color=max(vec3(0.),color-.0018);
+ color=max(vec3(0.),color-.0027);
  vec3 mapped=color*(2.25*color+.16)/(color*(2.15*color+.81)+.145);
  mapped=mix(mapped,vec3(dot(mapped,vec3(.25,.65,.1))),.071);
  gl_FragColor=vec4(mapped,1.);
@@ -195,7 +207,7 @@ export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, sof
     const quad = new T.Mesh(
       new T.PlaneGeometry(2, 2),
       new T.ShaderMaterial({
-        defines: { STEPS: software ? 17 : 36, AO: software ? 3 : 8 },
+        defines: { FILTER_EDGES: software ? 0 : 1, STEPS: software ? 17 : 36, AO: software ? 3 : 8 },
         uniforms,
         vertexShader,
         fragmentShader,

@@ -28,6 +28,7 @@ for (const software of [true, false])
     draw(scene, game)
     assert.equal(draws[0][0], scene)
     const display = draws.at(-1)[0].material.uniforms
+    assert.equal(draws.at(-1)[0].material.defines.FILTER_EDGES, software ? 0 : 1)
     assert.ok(draws[0][1].depthTexture)
     assert.equal(display.zTex.value, draws[0][1].depthTexture)
     assert.equal(display.baseTex.value.type, software ? UnsignedByteType : HalfFloatType)

@@ -109,7 +109,7 @@ const surface = new T.ShaderMaterial({
         if(age>2.25 || age<0.) continue;
         vec2 delta=p-source.xy;
         float r=length(delta);
-        float crest=r-.161+.193*b.y*age+.159*c.z*age-age*(1.12+.72*source.w);
+        float crest=r-.161+.251*b.y*age+.19*c.z*age+.067*a.z-age*(1.12+.72*source.w);
         float envelope=source.w*(1.-smoothstep(.0,2.25,age));
         if(crest<.33){
           float t=crest+.069*b.y+.095*a.z;
@@ -153,7 +153,7 @@ const surface = new T.ShaderMaterial({
       vec3 col=(radiance+water)*(1.-ao);
       col+=foam*vec3(.67,.86,.81)*blackout;
       col=mix(col,vec3(.008,.025,.026)*blackout,smoothstep(12.,29.,d));
-      float opacity=.64+.35*smoothstep(.04,.77,depth)+.07*fresnel;
+      float opacity=.751+.239*smoothstep(.04,.77,depth)+.07*fresnel;
       if(!gl_FrontFacing){
         col=vec3(.09,.24,.21)*(.74+1.6*a.z+.4*b.z)*blackout;
         opacity=.33;
@@ -352,10 +352,10 @@ function droplets(low: boolean) {
         float age=time-source.z-flight.x;
         float surge=smoothstep(1.24,1.76,source.w);
         float speed=sqrt(source.w)*(.66+1.98*seed.z)*(1.+surge*.19);
-        vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.65*seed.w));
+        vec2 spread=direction*sqrt(source.w)*(.062+age*(.36+1.72*seed.w));
         float rise=speed*age-4.9*age*age;
         vec4 pos=viewMatrix*vec4(source.x+spread.x,height[id]+rise,source.y+spread.y,1.);
-        float size=sqrt(source.w)*(.0028+.009*flight.y+.005*surge*flight.y*flight.y);
+        float size=sqrt(source.w)*(.0028+.010*flight.y+.0065*surge*flight.y*flight.y);
         vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*(.45+.56*surge));
         offset=position.xy*2.;
         vec2 flung=stretch*position.xy;

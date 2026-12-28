@@ -97,7 +97,7 @@ vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye, vec3 pigment) {
   float sheen=mix(.42,.93,smoothstep(.48,.97,grazing));
   float peak=max(light.r,max(light.g,light.b));
   float veil=smoothstep(.04,.27,pigment.r-pigment.b);
-  vec3 membranes=rimFlux*veil*(.154+.86*grazing*grazing)*vec3(.188,.143,.112);
+  vec3 membranes=rimFlux*veil*(.258+.75*grazing)*vec3(.188,.143,.112);
   return membranes+light*(1.21*sheen/(1.+(2.88-1.55*sheen)*peak));
 }
 #endif

@@ -88,3 +88,13 @@ test('survey angles require a complete free turn at the pump, with the player al
     assert.throws(() => checkTurn([...log.slice(0, 4), { ...log[4], ...override }]))
   }
 })
+
+test('a single empty scene between two good frames fails verification, even with a visible HUD', async () => {
+  const { checkFrames } = await import('../scripts/verify-v2.mjs')
+  const good = Buffer.from([8, 21, 28, 73])
+  const empty = Buffer.from([5, 6, 6, 7])
+  assert.equal(checkFrames(Buffer.concat([good, good]), 4), 2)
+  assert.throws(() => checkFrames(Buffer.concat([good, empty, good]), 4), /blank scene at frame 1/)
+  assert.throws(() => checkFrames(Buffer.alloc(0), 4))
+  assert.throws(() => checkFrames(good, 3))
+})

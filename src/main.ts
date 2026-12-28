@@ -48,12 +48,13 @@ const url = new URL(location.href)
 url.searchParams.set('quality', software ? 'full' : 'eco')
 el('quality').setAttribute('href', url.href)
 function size() {
+  const width = Math.round(innerWidth * scale)
+  const height = Math.round(innerHeight * scale)
+  if (canvas.width === width && canvas.height === height && camera.aspect === innerWidth / innerHeight) return
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize(Math.round(innerWidth * scale), Math.round(innerHeight * scale), false)
+  renderer.setSize(width, height, false)
 }
-size()
-window.addEventListener('resize', size)
 const cast = await loadCast().catch((error) => {
   button.textContent = 'Модель недоступна'
   el('story').textContent = 'Не удалось загрузить модель. Проверьте cast.glb и обновите страницу.'
@@ -70,6 +71,7 @@ game.emit = (e) => {
   log('event', { event: e })
 }
 function draw(dt: number) {
+  size()
   const g = game,
     t = g.time
   const anchor = shoulderView(g, camera)
@@ -298,7 +300,6 @@ function frame(now: number) {
     })
     if (software && frames < 29 && scale > 0.54) {
       scale = Math.max(0.53, scale - 0.085)
-      size()
     }
     frames = 0
     statsStart = now

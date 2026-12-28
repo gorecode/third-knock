@@ -71,6 +71,15 @@ export function checkTurn(log) {
     assert.ok(Math.cos(e.angle - [2.45, 1.31, 0.18, -0.95, -2.24][i]) > 0.9999)
   }
 }
+export function checkFrames(pixels, size = 32 * 18) {
+  assert.ok(pixels.length > 0 && size > 0 && pixels.length % size === 0)
+  for (let i = 0; i < pixels.length; i += size) {
+    const frame = pixels.subarray(i, i + size)
+    assert.ok(Math.max(...frame) - Math.min(...frame) > 12, 'blank scene at frame ' + i / size)
+  }
+  return pixels.length / size
+}
+
 function verify() {
   const dir = process.env.OUT || 'evidence/v2'
   function read(name) {
@@ -149,6 +158,23 @@ function verify() {
       row.seconds = Number(video.duration)
       assert.ok(Math.abs(ms / 1000 - row.seconds) < 0.9)
       assert.ok(row.seconds >= 20 && row.seconds <= 40)
+      const frames = execFileSync('ffmpeg', [
+        '-v',
+        'error',
+        '-threads',
+        '2',
+        '-i',
+        file,
+        '-vf',
+        'crop=1024:432,scale=32:18',
+        '-pix_fmt',
+        'gray',
+        '-f',
+        'rawvideo',
+        '-',
+      ])
+      row.videoFrames = checkFrames(frames)
+      assert.equal(row.videoFrames, Number(video.nb_frames))
       const pcm = execFileSync('ffmpeg', [
         '-v',
         'error',

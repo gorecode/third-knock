@@ -66,6 +66,24 @@ try {
         assert.equal(await page.locator('#hud').isVisible(), true)
         await page.keyboard.press('Escape')
         await page.getByText('Продолжить', { exact: false }).first().waitFor({ timeout: 4000 })
+        const size = () => page.locator('canvas').evaluate((c) => [c.width, c.height])
+        const paused = await size()
+        await page.setViewportSize({ width: 980, height: 640 })
+        await page.waitForTimeout(300)
+        assert.deepEqual(await size(), paused, 'resizing while paused erased the last frame')
+        await button.click()
+        await page.waitForFunction(
+          ([w, h]) => {
+            const c = document.querySelector('canvas')
+            return (
+              c.width !== w &&
+              c.height !== h &&
+              Math.abs(c.width / c.height - innerWidth / innerHeight) < 0.01
+            )
+          },
+          paused,
+          { timeout: 5000 },
+        )
         assert.deepEqual(failures, [])
       }
       assert.deepEqual(blocked, [])

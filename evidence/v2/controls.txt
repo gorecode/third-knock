@@ -1,0 +1,75 @@
+Node test output excerpts, same test names before each correction and on 4ad656f.
+
+Altered Pages guard in a separate workflow copy
+✖ PRs build with read access and publishing is confined to the authorized push (3.09329ms)
+✔ PRs build with read access and publishing is confined to the authorized push (10.949124ms)
+✖ Pages receives only the checked build after all checks pass (0.634533ms)
+✔ Pages receives only the checked build after all checks pass (0.842207ms)
+
+Pivot before separating near-hunter and near-wall framing
+✖ pivoting into the lower passage with a hunter at the camera keeps the running shoulder in view (1.307737ms)
+✔ pivoting into the lower passage with a hunter at the camera keeps the running shoulder in view (22.934414ms)
+
+Lever movement and body loading before pass 9
+✖ after bracing for the switch, the glove has a shorter final reach even at ten frames per second (7.340112ms)
+✔ after bracing for the switch, the glove has a shorter final reach even at ten frames per second (8.016552ms)
+✖ on impact, the planted front shoulder settles past its initial height and supports the chest (2.423881ms)
+✔ on impact, the planted front shoulder settles past its initial height and supports the chest (2.506845ms)
+
+Impact geometry before pass 9
+✖ only a heavy strike throws up a sheet from its entry point, it follows the flood and collapses (22.111753ms)
+✔ only a heavy strike throws up a sheet from its entry point, it follows the flood and collapses (31.051281ms)
+
+Footfall and glove before pass 8
+✖ in deep water a moving hook splashes on entry, before hitting bottom, never on a submerged step (30.673282ms)
+✔ in deep water a moving hook splashes on entry, before hitting bottom, never on a submerged step (28.457194ms)
+✖ right hand rises in anticipation only within reach of the powered switch, then settles near the hip (89.061277ms)
+✔ right hand rises in anticipation only within reach of the powered switch, then settles near the hip (40.913204ms)
+
+4ad656f
+ℹ tests 80
+ℹ suites 0
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4467.521705
+
+4ad656f recording, central video crop, HUD excluded
+AssertionError [ERR_ASSERTION]: blank scene at frame 36
+
+4ad656f pause, resizing the browser from 1280x720 to 980x640
+AssertionError [ERR_ASSERTION]: resizing while paused erased the last frame
+  actual: [ 755, 493 ],
+  expected: [ 986, 554 ],
+
+256ce03
+✔ a single empty scene between two good frames fails verification, even with a visible HUD (1.549115ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 81
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3938.317423
+
+256ce03 elbow ray test
+FAIL: test_elbow_lining_covers_both_ends_of_each_joint
+AssertionError: unexpectedly None : ('DArmL', (-0.028, -1.32, -0.022))
+
+f8c7759
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.346s
+
+OK
+ℹ tests 81
+ℹ suites 0
+ℹ pass 81
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3897.340927

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/third-knock]
+    branches: [main]
 
 permissions:
   contents: read
@@ -29,13 +29,13 @@ jobs:
       - run: node scripts/check-pages.mjs
       - run: git diff --exit-code -- dist
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/third-knock' && github.event.before == 'af9f0bbabd9699c83d2ede389da2b674780f687e'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/third-knock' && github.event.before == 'af9f0bbabd9699c83d2ede389da2b674780f687e'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

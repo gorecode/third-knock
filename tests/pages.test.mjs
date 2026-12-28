@@ -16,13 +16,12 @@ import { parse } from 'yaml'
 
 const workflow = parse(readFileSync('.github/workflows/pages.yml', 'utf8'))
 const { build, deploy } = workflow.jobs
-const publish =
-  "github.event_name == 'push' && github.ref == 'refs/heads/feature/third-knock' && github.event.before == 'af9f0bbabd9699c83d2ede389da2b674780f687e'"
+const publish = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
 
 test('PRs build with read access and publishing is confined to the authorized push', () => {
   assert.deepEqual(workflow.on, {
     pull_request: { branches: ['main'] },
-    push: { branches: ['feature/third-knock'] },
+    push: { branches: ['main'] },
   })
   assert.deepEqual(workflow.permissions, { contents: 'read' })
   assert.equal(build.permissions, undefined)
@@ -76,6 +75,8 @@ test('Pages accepts a self-contained dist, rejects missing, empty, linked and un
   assert.equal(check(cwd).status, 0)
   writeFileSync(index, '<script type="module" src="/game.js"></script>')
   assert.match(check(cwd).stderr, /project-relative/)
+  writeFileSync(index, '<base href="/"><script type="module" src="./game.js"></script>')
+  assert.match(check(cwd).stderr, /project path/)
   copyFileSync('index.html', index)
   writeFileSync(join(folder, 'debug.json'), '{}')
   assert.match(check(cwd).stderr, /Unexpected Pages payload/)
@@ -83,4 +84,12 @@ test('Pages accepts a self-contained dist, rejects missing, empty, linked and un
   rmSync(bundle)
   symlinkSync(license, bundle)
   assert.match(check(cwd).stderr, /Invalid Pages file/)
+})
+
+test('the first README link opens the deployed game at the project URL', () => {
+  const readme = readFileSync('README.md', 'utf8')
+  assert.match(
+    readme.split('\n').slice(0, 4).join('\n'),
+    /\[(?:▶ )?Играть\]\(https:\/\/gorecode\.github\.io\/third-knock\/\)/,
+  )
 })

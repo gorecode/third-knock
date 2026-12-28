@@ -1,0 +1,55 @@
+{
+  "water": {
+    "firstFrameMs": 51,
+    "elapsedSeconds": 37.922,
+    "frames": 1518,
+    "retryMs": 2420
+  },
+  "catch": {
+    "firstFrameMs": 59,
+    "elapsedSeconds": 83.67040000152588,
+    "frames": 3868,
+    "retryMs": 2412
+  },
+  "solo": {
+    "firstFrameMs": 55,
+    "elapsedSeconds": 92.604,
+    "frames": 4145,
+    "taps": [
+      "Снаружи   •   Тук",
+      "Снаружи   •   Тук",
+      "Снаружи   •   Тук"
+    ],
+    "videoSeconds": 13.791667
+  },
+  "pair": {
+    "firstFrameMs": 78,
+    "elapsedSeconds": 156.30890000152587,
+    "frames": 7234,
+    "taps": [
+      "Из кресла   •   Тук",
+      "Из кресла   •   Тук",
+      "Из-под пола   •   Тук"
+    ],
+    "videoSeconds": 13.791667
+  },
+  "chase": {
+    "firstFrameMs": 51,
+    "elapsedSeconds": 119.70739999771118,
+    "frames": 6753,
+    "chaseSeconds": 14.144,
+    "videoSeconds": 38.25
+  },
+  "perf": {
+    "firstFrameMs": 49,
+    "elapsedSeconds": 125.19140000152588,
+    "frames": 7107,
+    "chaseSeconds": 31.846,
+    "scales": [
+      1
+    ],
+    "atLeast30": 30,
+    "fps": 54.56666666666667,
+    "metGoal": true
+  }
+}

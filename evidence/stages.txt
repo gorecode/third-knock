@@ -1,0 +1,17 @@
+10:11:59 CET • Paseo start. 10:12 • Private GitHub repo, README on main, feature/third-knock. 10:13 • Original message extracted (9467 characters), toolchain installed.
+10:15 • Fixed-step simulation. 10:16 • 9/10 tests red on mutation, 10 pass on restore. 10:20 • Procedural environment, creatures, diver. 10:22 • First local build. SwiftShader 4–14 fps, lock warp at start. 10:23 • Fixed warp, changed test machine backend to Xvfb Mesa llvmpipe. Initial scene 38–44 fps. 10:25 • Pair and drowning runs initiated.
+10:26 • First pair run reached the pump just outside interact range. First pause log had an outdated frame. Adjusted interaction, captured paused snapshots, added button tap and reply tests.
+10:27 • Water run exposed a submerged exit before the repair. Added an air break beside the pit and exercised the height at 101 pump states.
+10:28 • Passed drowning + automatic restart by the hatch. Inspected glass, deep water and valve. Moved use prompt off the wheel, adjusted hand/foot movement and opened a wider view for the medic crossing.
+10:29–10:30 • Pair run reached ending after exit/re-entry. Watched chase samples. Capture initially included a translation bubble and browser chrome. Corrected window offset and disabled translation in test browser. Parallel encoding and gameplay affected the preliminary frame rate.
+10:31 • Smaller geometry batches, fewer triangles, pressure gauges, ascent seating, lower mix level, new pause boundary test. 14 passing tests. First performance pass after optimization 30/30 seconds above target at 0.64 internal scale, 13.6 seconds in chase.
+10:34 • Updated initial Mesa resolution to full viewport. Expanded performance route to use the whole water corridor. Fixed Playwright context setup for focus loss.
+10:35 • Both Escape and focus pause tests passed in water. Death to fresh start at hatch 2420 ms. Checked valve hand and medic crossing again.
+10:36 • Recorded both chairs during pair ascent. Started measuring longer pursuit. Wrote run and reproduction instructions.
+10:37 • 31.8 s chase, all 30 one-second bins passed 30 fps. Internal scale had dropped to 0.83 in earlier scenes. Rebuilt offline using a clean copy of source and lock. SHA256 matched all files.
+10:38 • Added two sprint and collision tests with negative controls. Confirmed splash response and diversion at console. Capture to generator 2412 ms.
+10:39 • Committed and pushed gameplay, dist and 16 tests on feature/third-knock.
+10:40 • Replayed and inspected both endings on the delivery build. Confirmed all three knock events in each branch.
+10:41 • Process writing a chase capture ended with status 143 before finalization. Cause unknown. Launched isolated repeat for recording and a separate measurement. Removed a death event from a scratch copy to check the rejection path of the log verifier.
+10:43 • Isolated recording passed. Inspected full sequence at three-second intervals. All three H.264/AAC recordings verified by decoding audio. 38.25 s chase clip. Final isolated benchmark launched.
+10:45 • Full-resolution 1280×720, 30 consecutive seconds with pursuit and water. 1637 frames, minimum 36, mean 54.57. Verified all six browser logs and SHA256 manifest. Preparing final private feature PR.

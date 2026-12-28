@@ -168,7 +168,7 @@ function ui() {
     'status',
     g.inside
       ? ''
-      : (g.power ? (g.masked ? 'НАСОС  ▮▮▮' : 'НАСОС  ВЫКЛ') + '  ·  ' : '') +
+      : (g.power ? (g.switching ? 'РЫЧАГ' : g.motorOn ? 'НАСОС  ▮▮▮' : 'НАСОС  ВЫКЛ') + '  ·  ' : '') +
           (g.running
             ? g.water > 0
               ? 'ГРОМКИЕ БРЫЗГИ'
@@ -182,7 +182,7 @@ function ui() {
   el('top').hidden = hud === 'normal' && g.danger
   el('meter').classList.toggle('urgent', g.air < 35)
   const [id, label, duration] = g.interaction()
-  el('interaction').hidden = !id || !g.live
+  el('interaction').hidden = !id || !g.live || (id === 'pump' && g.switching)
   html('use', 'E　' + (duration > 0.55 ? 'держать • ' : '') + label)
   el('progress').style.width = 100 * clamp(id === 'valve' ? g.pressure : g.hold / duration) + '%'
   html(
@@ -204,13 +204,14 @@ function ui() {
     signals.join('') ||
     (g.inside
       ? ''
-      : g.masked
+      : g.motorOn
         ? 'Ровный гул   ' + direction(p, sites.pump, g.yaw)
         : g.power && distance(p, g.beast) < 15
           ? 'Капли с труб   ' + direction(p, g.beast, g.yaw)
           : '')
-  const hint =
-    t < g.hintUntil
+  const hint = g.switching
+    ? ''
+    : t < g.hintUntil
       ? g.hint
       : g.inside
         ? ''

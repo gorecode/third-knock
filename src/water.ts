@@ -96,7 +96,7 @@ const surface = new T.ShaderMaterial({
       vec3 a=texture2D(ruffles,p*.28+vec2(.042,-.059)*time).rgb-.5;
       vec3 b=texture2D(ruffles,p.yx*vec2(.47,.72)-vec2(.065,.024)*time).rgb-.5;
       vec3 c=texture2D(ruffles,p*vec2(2.8,1.96)+vec2(.15,.14)*time+.026*b.xy).rgb-.5;
-      vec2 slope=.089*a.xy+.093*b.yx+.089*c.xy;
+      vec2 slope=.067*a.xy+.061*b.yx+.082*c.xy;
       float foam=0.;
       #ifdef ECONOMY
         const int activeWaves=${count / 2};
@@ -116,7 +116,7 @@ const surface = new T.ShaderMaterial({
           float amp=envelope*exp(-abs(t)*5.5);
           float k=sin(t*34.)+.52*sin(t*64.);
           slope+=delta/max(.01,r)*.18*amp*k;
-          float froth=.19+.81*smoothstep(.93,1.78,source.w);
+          float froth=.15+.85*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
           foam+=froth*amp*max(0.,k+1.04*c.z-.74)*.33;
           foam+=froth*amp*max(0.,.39+.65*a.z+1.6*b.z)*.38;
           foam+=froth*envelope*max(.0,.98-r*2.7)*clamp(.24+c.x+c.y,0.,1.)*(1.-smoothstep(0.,.5,age));
@@ -142,7 +142,7 @@ const surface = new T.ShaderMaterial({
         float along=dot(relative,ray);
         vec3 off=relative-ray*along;
         float shaft=exp2(-dot(off,off)*.55)*smoothstep(-2.,1.4,len-along);
-        reflection+=vec3(.059,.114,.095)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
+        reflection+=vec3(.033,.068,.052)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
       }
       vec3 radiance=mix(water*1.55,reflection,visibility);
       radiance*=vec3(.77,.94,.87)*(.45+.64*fresnel);
@@ -153,7 +153,7 @@ const surface = new T.ShaderMaterial({
       vec3 col=(radiance+water)*(1.-ao);
       col+=foam*vec3(.67,.86,.81)*blackout;
       col=mix(col,vec3(.008,.025,.026)*blackout,smoothstep(12.,29.,d));
-      float opacity=.64+.33*smoothstep(.04,.77,depth)+.07*fresnel;
+      float opacity=.64+.35*smoothstep(.04,.77,depth)+.07*fresnel;
       if(!gl_FrontFacing){
         col=vec3(.09,.24,.21)*(.74+1.6*a.z+.4*b.z)*blackout;
         opacity=.33;
@@ -257,13 +257,35 @@ function droplets(low: boolean) {
   const face = new T.PlaneGeometry(1, 1)
   geom.setIndex(face.index)
   geom.setAttribute('position', face.attributes.position)
-  const perImpact = low ? 144 : 420
-  const data = []
-  for (let i = 0; i < count * perImpact; i++) {
-    const j = i % perImpact
-    data.push(Math.floor(i / perImpact), j * 2.39996, ((j + 3) * 0.79413) % 1, ((j + 7) * 0.34562) % 1)
+  const perImpact = low ? 192 : 608
+  const data = [],
+    flight = []
+  let seed = 365
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (let id = 0; id < count; id++) {
+    for (let i = 0; i < perImpact; i += 8) {
+      const theta = random() * Math.PI * 2,
+        thrust = 0.16 + 0.72 * random() ** 1.41
+      const spread = 0.1 + 0.75 * random(),
+        delay = 0.038 * random()
+      for (let j = 0; j < 8; j++) {
+        const f = j / 7,
+          fine = j < 2
+        data.push(
+          id,
+          theta + (random() - 0.5) * (fine ? 0.78 : 0.19),
+          fine ? random() : thrust + 0.09 * random() - 0.21 * f,
+          fine ? random() : spread + 0.09 * random(),
+        )
+        flight.push(delay + f * 0.092 + 0.004 * random(), 0.21 + 0.42 * f + 0.32 * random())
+      }
+    }
   }
   geom.setAttribute('seed', new T.InstancedBufferAttribute(new Float32Array(data), 4))
+  geom.setAttribute('flight', new T.InstancedBufferAttribute(new Float32Array(flight), 2))
   const height = new Float32Array(count)
   const mat = new T.ShaderMaterial({
     transparent: true,
@@ -271,6 +293,7 @@ function droplets(low: boolean) {
     uniforms: { ...params, height: { value: height } },
     vertexShader: `
       attribute vec4 seed;
+      attribute vec2 flight;
       uniform vec4 wake[${count}];
       uniform float height[${count}],time;
       varying vec2 offset;
@@ -279,18 +302,19 @@ function droplets(low: boolean) {
         int id=int(seed.x);
         vec4 source=wake[id];
         vec2 direction=vec2(cos(seed.y),sin(seed.y));
-        float age=time-source.z-.086*seed.w*seed.w;
-        float speed=sqrt(source.w)*(.73+2.17*seed.z);
-        vec2 spread=direction*sqrt(source.w)*(.071+age*(.51+1.88*seed.w));
+        float age=time-source.z-flight.x;
+        float surge=smoothstep(1.24,1.76,source.w);
+        float speed=sqrt(source.w)*(.72+2.16*seed.z)*(1.+surge*.19);
+        vec2 spread=direction*sqrt(source.w)*(.062+age*(.3+1.25*seed.w));
         float rise=speed*age-4.9*age*age;
         vec4 pos=viewMatrix*vec4(source.x+spread.x,height[id]+rise,source.y+spread.y,1.);
-        float size=sqrt(source.w)*(.003+.016*seed.w*seed.w);
-        vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*.57);
+        float size=sqrt(source.w)*(.003+.014*flight.y+.010*surge*flight.y*flight.y);
+        vec2 stretch=vec2(1.,1.+abs(speed-9.8*age)*(.46+.34*surge));
         offset=position.xy*2.;
         vec2 flung=stretch*position.xy;
         flung.x+=direction.y*(speed-9.8*age)*.68*position.y;
         pos.xy+=size*flung;
-        glint=seed.w*.8+.14;
+        glint=.27+.38*seed.z+.21*seed.w;
         gl_Position=(age<0. || rise<0.) ? vec4(2.,2.,2.,1.) : projectionMatrix*pos;
       }`,
     fragmentShader: `
@@ -300,7 +324,7 @@ function droplets(low: boolean) {
       void main(){
         float r=dot(offset,offset);
         float a=1.-smoothstep(.24,1.,r);
-        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint);
+        gl_FragColor=vec4(vec3(.79,1.,.95)*blackout*(.29+1.8*glint),a*glint*.93);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

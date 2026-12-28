@@ -80,3 +80,38 @@ test('the helmet stays in shot when turning away from the pump and from a blind 
     }
   }
 })
+test('a closing hunter shortens the boom behind the diver without moving it through a wall or on a frontal approach', () => {
+  const g = new Game()
+  g.start(true)
+  g.mode = 'chase'
+  g.p = point(17.33, 19.59)
+  g.yaw = -0.155
+  g.pitch = 0.085
+  const pose = (x, z) => {
+    g.beast = point(x, z)
+    shoulderView(g, camera)
+    assert.ok(clear(g.p, camera.position, 0.18))
+    return camera.position.clone()
+  }
+  const free = pose(17.33, 12.59)
+  assert.ok(pose(17.33, 18.05).equals(free))
+  const near = pose(free.x + 0.45, free.z + 1.55)
+  assert.ok(near.distanceTo(free) > 0.56 && near.y > free.y + 0.11)
+  const middle = pose(free.x + 0.45, free.z + 2.1)
+  assert.ok(middle.distanceTo(free) > 0 && middle.distanceTo(free) < near.distanceTo(free))
+  assert.ok(pose(17.33, 27).equals(free))
+  g.p = point(19.25, 18.25)
+  const corner = pose(16, 12)
+  assert.ok(pose(20.8, 20.8).equals(corner))
+})
+test('the free shoulder puts the crown in the upper third, clear of the service lamp', () => {
+  const g = new Game()
+  g.start(true)
+  g.p = point(26.29, 25.56)
+  g.yaw = 1.09
+  g.pitch = 0.025
+  shoulderView(g, camera)
+  camera.updateMatrixWorld()
+  const crown = new Vector3(g.p.x, 1.81, g.p.z).project(camera)
+  assert.ok(crown.x < -0.68 && crown.x > -0.78 && crown.y > 0.39 && crown.y < 0.56, JSON.stringify(crown))
+})

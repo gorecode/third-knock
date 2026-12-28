@@ -171,6 +171,12 @@ export class Game {
   get water() {
     return this.inside ? 0 : depth(this.p, this.cycle)
   }
+  get switching() {
+    return this.power && this.time - this.pumpToggleTime < 0.43
+  }
+  get motorOn() {
+    return this.switching ? !this.pump : this.masked
+  }
   get masked() {
     return this.pump && this.power
   }

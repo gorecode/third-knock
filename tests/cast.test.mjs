@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
-import { Group, Mesh } from 'three'
+import { Group, Mesh, MeshStandardMaterial } from 'three'
 import { parts, castNames } from '../src/cast.ts'
 import { checkCast } from '../scripts/check-cast.mjs'
 
@@ -77,4 +77,22 @@ test('model ships with local PBR maps, normals, UVs and identity rest pose, exte
       ),
     /Incomplete surface/,
   )
+})
+test('the near-camera fade and shell response are confined to the hunter even with one shared atlas', () => {
+  const source = new Group()
+  const common = new MeshStandardMaterial()
+  for (const name of castNames) {
+    const part = new Mesh(undefined, common)
+    part.name = name
+    source.add(part)
+  }
+  const spawn = parts(source)
+  const host = new Group()
+  const shell = spawn('BBody', host).material
+  const tank = spawn('DBody', host).material
+  assert.notEqual(shell, tank)
+  assert.equal(shell.defines.CHITIN, 1)
+  assert.equal(spawn('BClawR', host).material, shell)
+  assert.equal(tank.defines.CHITIN, undefined)
+  assert.equal(spawn('MHead', host).material.defines.CHITIN, undefined)
 })

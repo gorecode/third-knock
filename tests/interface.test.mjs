@@ -28,3 +28,23 @@ test('software can opt into native quality without throttling the hardware profi
   assert.equal(profile('?quality=full', 'llvmpipe').scale, 1)
   assert.equal(profile('?trace', 'ANGLE SwiftShader').software, true)
 })
+test('the pump acknowledges the input, then reports motor noise when the handle trips the switch', () => {
+  const g = new Game()
+  g.start(true)
+  assert.equal(g.switching, false)
+  assert.equal(g.motorOn, true)
+  for (const on of [false, true]) {
+    g.use('pump')
+    assert.equal(g.switching, true)
+    assert.equal(g.motorOn, !on)
+    g.time += 0.41
+    assert.equal(g.motorOn, !on)
+    g.time += 0.04
+    assert.equal(g.switching, false)
+    assert.equal(g.motorOn, on)
+  }
+  g.use('pump')
+  g.start(false)
+  assert.equal(g.motorOn, false)
+  assert.equal(g.switching, false)
+})

@@ -1,5 +1,5 @@
 import { Vector3, type PerspectiveCamera } from 'three'
-import { type Game, terrain, fits, clamp } from './game.ts'
+import { type Game, terrain, fits, clamp, clear } from './game.ts'
 
 export function shoulderView(g: Game, camera: PerspectiveCamera) {
   const { p, yaw, pitch, time } = g
@@ -10,7 +10,7 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
   const length = g.inside ? 1.2 : 1.49
   const roll = Math.cos(g.stride * Math.PI)
   const wave = g.walking ? 0.012 * roll * (g.running ? 1 : 0.4) : 0
-  const shoulder = g.inside ? 0 : 0.771 + wave
+  const shoulder = g.inside ? 0 : 0.842 + wave
   const pos = camera.position
   pos.copy(anchor)
   function travel(offset: number) {
@@ -37,6 +37,19 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
       }
     }
   }
+  if (!g.inside && g.power && amount > 0.48) {
+    const dx = g.beast.x - p.x,
+      dz = g.beast.z - p.z
+    const behind = -(forward.x * dx + forward.z * dz)
+    if (behind > 0 && clear(p, g.beast)) {
+      const range = Math.hypot(
+        dx + forward.x * length * amount - side.x * offset * amount,
+        dz + forward.z * length * amount - side.z * offset * amount,
+      )
+      const threat = clamp((3.16 - range) / 2.1) * clamp(behind / 1.75)
+      amount *= 1 - 0.5 * threat
+    }
+  }
   pos.addScaledVector(side, offset * amount).addScaledVector(forward, -length * amount)
   const close = g.inside ? 0 : 1 - clamp((amount - 0.36) / 0.39)
   const pulse = g.brace > 1.06 ? Math.exp(-(g.brace - 1.06) * 11) * Math.sin((g.brace - 1.06) * 52) : 0
@@ -44,7 +57,8 @@ export function shoulderView(g: Game, camera: PerspectiveCamera) {
     Math.sin(pitch) * length * amount +
     Math.sin(time * 2.35) * 0.008 +
     Math.abs(wave) +
-    close * 0.66 +
+    close * 0.66 -
+    (g.inside || g.wet ? 0 : 0.146 * (1 - close)) +
     0.018 * pulse
   if (g.wet) pos.y = Math.min(pos.y, y + g.water - 0.14)
   const down = Math.atan2(pos.y - anchor.y - 0.09, Math.max(0.01, length * amount))

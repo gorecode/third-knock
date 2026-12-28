@@ -277,3 +277,23 @@ test('edge light follows the overhead lamp and fades during a blackout on either
     assert.ok(u.rimFlux.value < value * 0.05)
   }
 })
+test('spray forms independent jets with a dense base and fine droplets at different launch times', () => {
+  for (const eco of [true, false]) {
+    const setupSpray = () => {
+      const { scene } = setup(eco)
+      return scene.children.find((o) => o.geometry?.attributes.seed)?.geometry.attributes
+    }
+    const { seed, flight } = setupSpray()
+    assert.ok(flight && flight.count === seed.count)
+    const perHit = seed.count / 8
+    for (let i = 0; i < perHit; i++) {
+      assert.equal(seed.getX(i), 0)
+      assert.ok(flight.getX(i) >= 0 && flight.getX(i) < 0.137)
+      assert.ok(flight.getY(i) > 0 && flight.getY(i) <= 1)
+      assert.ok(Math.abs(seed.getY(i) - seed.getY(i + perHit)) > 0.001)
+    }
+    assert.ok(flight.getY(0) < flight.getY(7))
+    assert.ok(flight.getX(0) < flight.getX(7))
+    assert.deepEqual(setupSpray().flight.array, flight.array)
+  }
+})

@@ -91,6 +91,9 @@ void main(){
     float gloss=spread/(.78+nv)/(denom*denom);
     col+=emit[i]*(fall*ndl/(dd+.13))*(diffuse+F*gloss);
   }
+  #ifdef CHITIN
+    col=shellFinish(col,N,v*d);
+  #endif
   col+=lamp*tint*mix(.08,1.,light);
   #ifdef PANEL
     if(world.y>4.35||under>.1){
@@ -176,6 +179,8 @@ export function economy(scene: T.Scene, shaft: T.SpotLight, points: T.PointLight
       const defines: Record<string, number> = {}
       if (panel) defines.PANEL = 1
       if (suit) defines.SUIT = 1
+      if ((source as T.MeshStandardMaterial & { defines: { CHITIN?: number } }).defines.CHITIN)
+        defines.CHITIN = 1
       const reduced = (source: T.Texture | null) => {
         const map = source?.clone()
         if (map) map.anisotropy = 1

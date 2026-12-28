@@ -272,6 +272,7 @@ test('the thorax continues onto the planted claw, loads its shoulder and lifts a
     draw()
     return body.position.clone()
   }
+  const rest = pose(0.16)
   const impact = pose(strikeTime)
   const contact = world('HookL1', new V(0, -0.254, 0.328))
   for (let i = 1; i <= 21; i++) {
@@ -288,7 +289,8 @@ test('the thorax continues onto the planted claw, loads its shoulder and lifts a
   assert.ok(shoulder(1).y - shoulder(-1).y > 0.13)
   const recovery = pose(strikeTime + 0.76)
   assert.ok(recovery.x > load.x + 0.1 && recovery.y > load.y + 0.045)
-  assert.ok(recovery.x < -0.06)
+  assert.ok(recovery.x < rest.x - 0.06)
+  assert.ok(Math.abs(load.x) < 0.065)
 })
 test('running hunter brakes and pushes through each tripod with the rear hook trailing the forehook', () => {
   const { g, draw, world, hits } = stage()

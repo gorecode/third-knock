@@ -56,7 +56,7 @@ export class Sound {
     const t = this.ctx.currentTime
     const volume = g.inside ? 0.08 : 1
     this.motor.gain.setTargetAtTime(
-      g.masked
+      g.motorOn
         ? volume *
             (0.7 + 1.35 / (1 + distance(g.p, sites.pump) * 0.113)) *
             (0.92 + 0.08 * Math.sin(g.time * 14))

@@ -402,7 +402,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const surface = level(b.x, b.z, g.cycle) - root.position.y
     const height = g.power ? 1.52 + clamp(surface) * 0.31 : 0.555
     body.position.set(
-      -0.205 * sin(beat - 0.18) * moving + 0.089 * windup - 0.05 * slam - 0.292 * load,
+      -0.205 * sin(beat - 0.18) * moving + 0.282 * lock + 0.089 * windup - 0.05 * slam - 0.292 * load,
       mix(height, 2.027, lock) -
         0.162 * cos(beat * 2 - 0.65) * moving +
         (0.034 - 0.024 * lock) * sin(g.time * 3.1) +
@@ -419,7 +419,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         0.036 * slam -
         0.043 * load -
         0.031 * recoil,
-      0.093 * sin(beat + 0.31) * moving + 0.08 * windup - 0.027 * slam - 0.055 * load,
+      0.093 * sin(beat + 0.31) * moving + 0.074 * lock + 0.08 * windup - 0.027 * slam - 0.055 * load,
       0.147 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.184 * load + 0.037 * recoil,
     )
     const waterAtStrike = level(strike.x, strike.z, g.cycle)
@@ -492,7 +492,7 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
           )
           knee.lerp(
             new V(
-              -1.26 - 0.23 * windup - 0.082 * load,
+              -1.42 - 0.23 * windup - 0.082 * load,
               1.55 + 0.45 * windup - 0.106 * slam - 0.161 * load,
               0.662 + 0.225 * surge + 0.157 * load,
             ),
@@ -505,13 +505,13 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
             new V(
               arch.x + (rear ? 1.32 : -0.76),
               Math.max(0.06, surface - 0.33),
-              arch.z + s * (rear ? 1.84 : 1.47),
+              arch.z + s * (rear ? 1.34 : 1.61),
             ),
             lock,
           )
           knee.lerp(
             new V(
-              s * (rear ? 1.72 : 1.45),
+              s * (rear ? 1.63 : 1.55),
               (rear ? 1.93 : 1.486) + 0.053 * windup - 0.05 * slam,
               rear ? -0.935 : 0.339,
             ),

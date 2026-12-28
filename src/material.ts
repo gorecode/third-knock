@@ -88,6 +88,17 @@ function wornEnamel() {
 
 export const edgeLight = `uniform vec3 rimLight;
 uniform float rimFlux;
+#ifdef CHITIN
+vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye) {
+  float d=length(eye);
+  float mask=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  if(mask>smoothstep(.72,1.21,d)) discard;
+  float grazing=1.-abs(dot(normalView,eye/max(.001,d)));
+  float sheen=mix(.40,1.,smoothstep(.43,.88,grazing));
+  float peak=max(light.r,max(light.g,light.b));
+  return light*(.91*sheen/(1.+(.63-.54*sheen)*peak));
+}
+#endif
 vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
   vec3 l=rimLight-p;
   float r=dot(l,l);

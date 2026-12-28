@@ -15,6 +15,7 @@ export const castNames = ['D', 'M', 'B'].flatMap((prefix) => [
 
 export function parts(source: Object3D): Part {
   const meshes = new Map<string, Mesh>()
+  const shell = new Map<MeshStandardMaterial, MeshStandardMaterial>()
   for (const name of castNames) {
     const original = source.getObjectByName(name)
     if (!(original instanceof Mesh)) throw new Error('В модели нет детали ' + name)
@@ -23,7 +24,18 @@ export function parts(source: Object3D): Part {
       if (map) map.anisotropy = 4
     }
     if (original.material instanceof MeshStandardMaterial) {
-      original.material.onBeforeCompile = (program) => {
+      if (name.startsWith('B')) {
+        const shared = original.material
+        let mat = shell.get(shared)
+        if (!mat) {
+          mat = shared.clone()
+          Object.assign((mat as MeshStandardMaterial & { defines: object }).defines, { CHITIN: 1 })
+          shell.set(shared, mat)
+        }
+        original.material = mat
+      }
+      const surface: MeshStandardMaterial = original.material
+      surface.onBeforeCompile = (program) => {
         program.uniforms.rimFlux = u.rimFlux
         program.uniforms.rimLight = u.rimLight
         program.fragmentShader =
@@ -32,6 +44,9 @@ export function parts(source: Object3D): Part {
             '#include <opaque_fragment>',
             `
           vec3 toEye=vViewPosition*mat3(viewMatrix);
+          #ifdef CHITIN
+          outgoingLight=shellFinish(outgoingLight,normal,vViewPosition);
+          #endif
           outgoingLight+=backScatter(cameraPosition-toEye,normal*mat3(viewMatrix),normalize(toEye),roughnessFactor);
           #include <opaque_fragment>
         `,

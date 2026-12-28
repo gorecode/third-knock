@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Третий стук</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#020b0f;color:#f0f9f7;font:16px Arial,sans-serif;user-select:none}canvas,#shade,#menu,#hud{position:absolute;inset:0;width:100%;height:100%}#shade{background:radial-gradient(ellipse at 53% 44%,transparent 42%,#02101652 77%,#02070dc4);pointer-events:none}
+#menu{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:8vw;background:linear-gradient(90deg,#021017ec,#061621a1 48%,#01070921);z-index:4}
+#menu[hidden],#hud[hidden],div[hidden]{display:none}
+small,#area,#status,#depth{font: bold 13px monospace;letter-spacing:2px;color:#99e7df}
+h1{font-size:clamp(50px,7vw,118px);line-height:.98;letter-spacing:-.05em;margin:.25em 0;text-transform:uppercase;max-width:65vw;white-space:pre-line}
+#story{color:#d7e9ed;font-size:19px;line-height:1.5;white-space:pre-line;max-width:590px}
+button{color:#132126;border:none;background:#ffc26e;cursor:pointer;font:bold 20px Arial;padding:16px 51px;margin:27px 0 42px;border-radius:2px}button:hover,button:focus{background:#ffde9e}
+footer{color:#abc3ca;font-size:15px;line-height:1.7}
+#hud{pointer-events:none;text-shadow:0 2px 6px #000,0 1px 3px #000}
+#top{position:absolute;top:5%;left:3%;max-width:44%;border-left:3px solid #ffc26e;padding:3px 14px;background:linear-gradient(90deg,#00131bd9,transparent)}
+#task{font-size:17px;font-weight:600;margin-top:6px;line-height:1.3}
+#meter{position:absolute;top:5%;right:3%;width:210px;text-align:right}
+.track{height:5px;background:#10292e;margin:7px 0}
+#bar,#progress{height:100%;background:#90efe0}
+#status{color:#ffcf80;font-size:12px;letter-spacing:1px}
+#radio{position:absolute;width:100%;bottom:4.7%;text-align:center;line-height:1.65}
+#radio span,#warning,#interaction{background:#031115d9;box-decoration-break:clone;padding:5px 13px;border-radius:2px}
+#warning{display:inline-block;font-weight:bold;color:#ffbb83;letter-spacing:1px}
+#message{font-size:18px;color:#ffe4b2}
+#captions{color:#cdfefa;white-space:pre-line;min-height:28px}
+#interaction{position:absolute;top:74%;left:50%;transform:translateX(-50%);font-weight:bold;font-size:18px;padding:12px 17px;border:1px solid #dcb06a91;text-align:center}
+#progress{height:3px;margin-top:6px;background:#ffca66}
+#dot{position:absolute;top:50%;left:50%;height:4px;width:4px;background:white;border-radius:50%;box-shadow:0 0 4px #000}
+#controls{position:absolute;bottom:4%;left:3%;font:13px monospace;line-height:1.5;color:#d9ebec}
+</style></head>
+<body>
+<canvas></canvas><div id="shade"></div>
+<div id="hud" hidden>
+<div id="top"><div id="area"></div><div id="task"></div></div>
+<div id="meter"><div id="depth"></div><div class="track"><div id="bar"></div></div><div id="status"></div></div>
+<div id="radio"><div><span id="warning"></span></div><div id="captions"></div><div id="message"></div></div>
+<div id="dot"></div><div id="controls"></div>
+<div id="interaction"><span id="use"></span><div id="progress"></div></div>
+</div>
+<div id="menu"><small id="eyebrow">СТАНЦИЯ 03　/　ГЛУБИНА 418 М</small><h1 id="title">Третий<br>стук</h1>
+<div id="story">Шлюз затапливает. Найдите выход на поверхность.</div>
+<button id="play" disabled>Играть</button>
+<footer id="keys">WASD　Движение　　 Мышь　Обзор　　 Shift　Бег<br>E　Действие　　 Esc　Пауза　　 Лучше в наушниках</footer></div>
+<script type="module" src="./game.js"></script>
+</body></html>

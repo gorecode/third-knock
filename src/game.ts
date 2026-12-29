@@ -200,7 +200,7 @@ export class Game {
     this.event('note', text)
   }
   signal(kind: string, text: string, at: Point, duration = 1.85) {
-    this.heard.push({ at: { ...at }, text, until: this.time + duration })
+    this.heard = [{ at: { ...at }, text, until: this.time + duration }]
     this.event(kind, text, at)
   }
   start(checkpoint = false) {

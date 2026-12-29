@@ -127,3 +127,36 @@ test('the high pressure elbow stays clear of the walking lane and camera above t
   assert.ok(bounds.min.z < 20 && bounds.max.z > 22)
   assert.equal(bounds.intersectsBox(new Box3(new Vector3(20, 0, 20), new Vector3(33, 2.52, 28))), false)
 })
+
+test('the lit chevrons above the pump exit face the retreat before the camera turns', async () => {
+  const { Group, PerspectiveCamera } = await import('three')
+  const { riser } = await import('../src/industry.ts')
+  const { shoulderView } = await import('../src/camera.ts')
+  const elbow = riser(new Group())
+  const bars = []
+  elbow.traverse((mesh) => {
+    if (mesh.geometry?.attributes.lit?.getX(0) > 0.5) bars.push(mesh)
+  })
+  assert.equal(bars.length, 4)
+  const camera = new PerspectiveCamera(49, 16 / 9, 0.045, 41)
+  const g = new Game()
+  g.start(true)
+  g.yaw = 1.94
+  g.pitch = 0.048
+  for (const [x, z] of [
+    [19.86, 23.24],
+    [17.8, 22.4],
+  ]) {
+    g.p = { x, z }
+    shoulderView(g, camera)
+    camera.updateMatrixWorld()
+    for (const bar of bars) {
+      const center = bar.getWorldPosition(new Vector3())
+      const projected = center.clone().project(camera)
+      assert.ok(projected.x > -0.98 && projected.x < -0.4 && Math.abs(projected.y) < 0.9)
+      assert.ok(
+        bar.getWorldDirection(new Vector3()).dot(camera.position.clone().sub(center).normalize()) > 0.7,
+      )
+    }
+  }
+})

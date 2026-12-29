@@ -713,3 +713,41 @@ test('after releasing reverse sprint the loaded hip still resists the recorded t
   for (let i = 0; i < 65; i++) draw()
   assert.ok(lag() < 0.004)
 })
+
+test('backpedalling under load gradually clears the sightline and releases on stopping and retry', () => {
+  function retreat(reverse, pursued) {
+    const { g, draw, world } = stage()
+    g.mode = pursued ? 'chase' : 'patrol'
+    g.yaw = 0
+    g.heading = reverse ? Math.PI : 0
+    g.running = g.walking = true
+    g.stride = 2
+    g.time = 10
+    const helmet = () => world('DHead', new V(0, 0.1, 0))
+    const path = []
+    for (let i = 0; i < 80; i++) {
+      draw()
+      path.push(helmet().x)
+    }
+    const before = helmet()
+    g.pause(true)
+    draw(1)
+    assert.deepEqual(helmet(), before)
+    g.pause(false)
+    g.running = g.walking = false
+    for (let i = 0; i < 60; i++) draw()
+    const idle = helmet().x
+    g.start(true)
+    draw()
+    return { path, idle, reset: helmet().x }
+  }
+  const front = retreat(false, true)
+  const back = retreat(true, true)
+  const clear = retreat(true, false)
+  const shift = back.path.map((x, i) => front.path[i] - x)
+  assert.ok(shift[0] < 0.015 && shift.at(-1) > 0.13 && shift.at(-1) < 0.23)
+  assert.ok(shift.every((x, i) => !i || Math.abs(x - shift[i - 1]) < 0.025))
+  assert.ok(Math.abs(clear.path.at(-1) - front.path.at(-1)) < 0.02)
+  assert.ok(Math.abs(back.idle - front.idle) < 0.002)
+  assert.equal(back.reset, front.reset)
+})

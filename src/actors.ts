@@ -206,6 +206,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     run = 0,
     drag = 0,
     crouch = 0,
+    retreat = 0,
     ready = 0,
     yaw = 0,
     pivot = 0,
@@ -232,7 +233,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       p = g.p
     if (reset || root.position.distanceToSquared(new V(p.x, terrain(p.x, p.z), p.z)) > 4) {
       yaw = g.yaw
-      stride = run = drag = crouch = ready = lag = velocity = torsion = pivot = momentum = 0
+      stride = run = drag = crouch = retreat = ready = lag = velocity = torsion = pivot = momentum = 0
       for (const a of h.sides) a.planted = false
     }
     stride = mix(stride, Number(g.walking), 1 - Math.exp(-11 * dt))
@@ -282,14 +283,23 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     const turn = torsion * (1 - reach) * (1 - valve)
     const high = valve * cos(cir)
     crouch = mix(crouch, Number(g.mode === 'chase'), 1 - Math.exp(-dt * 5.8))
+    const backward = g.running ? clamp(-cos(angleToTravel)) : 0
+    retreat = mix(retreat, backward, 1 - Math.exp(-9 * dt))
+    const lean = retreat * crouch * (1 - reach) * (1 - valve)
     const lower = crouch * (1 - run) * (1 - reach) * (1 - valve)
     body.position.set(
-      0.037 * sway + 0.166 * reach + valve * (0.106 + 0.15 * sin(cir)) - 0.038 * turn - 0.096 * pivot,
+      0.037 * sway +
+        0.166 * reach +
+        valve * (0.106 + 0.15 * sin(cir)) -
+        0.038 * turn -
+        0.096 * pivot -
+        0.058 * lean,
       0.906 -
         0.056 * lower +
         0.008 * breathe -
         0.03 * cos(phase * 2 - 0.7) * stride -
-        0.047 * run +
+        0.047 * run -
+        0.036 * lean +
         0.009 * reach -
         0.018 * valve +
         0.071 * high,
@@ -305,7 +315,8 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
         0.155 * valve +
         0.072 * high +
         0.114 * turn +
-        0.21 * pivot,
+        0.21 * pivot +
+        0.158 * lean,
     )
     const shift = new V()
     if (extend > 0) {

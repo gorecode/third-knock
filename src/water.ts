@@ -427,9 +427,9 @@ function reflect(camera: T.PerspectiveCamera, mirror: T.PerspectiveCamera, heigh
 
 export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean) {
   const camera = new T.PerspectiveCamera()
-  const target = new T.WebGLRenderTarget(1, 1, {
+  const target = new T.WebGLRenderTarget(32, 32, {
     type: T.HalfFloatType,
-    depthTexture: new T.DepthTexture(1, 1),
+    depthTexture: new T.DepthTexture(32, 32),
   })
   const spray = droplets(software)
   const active = software ? count / 2 : count
@@ -449,6 +449,23 @@ export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean
   }
   const rain = condensate(software)
   const crown = splashCrown(software)
+  // Compile both splash programs before input can queue scene draws.
+  const prior = renderer.getRenderTarget()
+  const eye = new T.PerspectiveCamera()
+  eye.position.set(0, 0.15, 1.3)
+  eye.layers.set(layer)
+  crown.visible = true
+  crown.material.uniforms.elapsed.value = 0.12
+  try {
+    renderer.setRenderTarget(target)
+    renderer.render(crown, eye)
+    renderer.render(spray.mesh, eye)
+  } finally {
+    renderer.setRenderTarget(prior)
+    spray.mesh.visible = false
+    crown.visible = false
+    crown.material.uniforms.elapsed.value = 0
+  }
   scene.add(spray.mesh, rain, crown)
   const points: T.Vector4[] = []
   const impacts = params.wake.value

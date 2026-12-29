@@ -394,6 +394,8 @@ export function riser(g: T.Group) {
   compression(branch, 0, 0, 0.19, 0.246, true)
   compression(branch, 0, 0.785, 0.94, 0.246, true).rotation.x = half
   for (const z of [-0.67, 0.43]) face(branch, 0, 0, z, 0.255, 0.036, oxide)
+  box(branch, -0.164, -0.112, 0.764, 0.31, 0.079, 0.156, gunmetal)
+  guide(branch, -0.322, -0.112, 0.808, -1.05)
   return branch
 }
 function sluice(g: T.Group) {

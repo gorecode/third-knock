@@ -15,6 +15,7 @@ function setup(software = false) {
   camera.position.set(25.4, 1.56, 26.8)
   camera.rotation.y = -1.15
   const screen = {},
+    warmups = [],
     mirrors = []
   const renderer = {
     shadowMap: {},
@@ -27,14 +28,24 @@ function setup(software = false) {
       this.target = v
     },
     render(_scene, reflection) {
-      mirrors.push(reflection.clone())
+      if (_scene.isMesh) {
+        reflection.updateMatrixWorld()
+        const center = _scene.position.clone().project(reflection)
+        warmups.push({
+          mesh: _scene,
+          visible: _scene.visible,
+          inView: reflection.layers.test(_scene.layers) && center.toArray().every((v) => Math.abs(v) < 1),
+          age: _scene.material.uniforms.elapsed?.value,
+          target: this.target,
+        })
+      } else mirrors.push(reflection.clone())
     },
   }
   water(scene, 24, 24)
   const tile = scene.children[0]
   const frame = sea(scene, renderer, software)
   const lights = lighting(scene, renderer, software)
-  return { g, scene, camera, renderer, screen, mirrors, tile, frame, lights }
+  return { g, scene, camera, renderer, screen, mirrors, tile, frame, lights, warmups }
 }
 
 test('reflection clips submerged objects, restores target, skips diving and cabin', () => {
@@ -422,4 +433,54 @@ test('the amber turn light stays over the return rail with the machine off and o
     lights(g, camera)
     assert.ok(scene.children.filter((o) => o.isPointLight).every((o) => o.intensity < 2))
   }
+})
+
+test('the first sheet draw is offscreen before play, then hidden until a real impact', () => {
+  for (const eco of [true, false]) {
+    const { scene, renderer, screen, g, camera, frame, warmups, mirrors } = setup(eco)
+    const sheet = scene.getObjectByName('SplashCrown')
+    assert.equal(warmups.length, 2)
+    const [first, spray] = warmups
+    assert.ok(spray.visible && spray.inView && spray.mesh.geometry.isInstancedBufferGeometry)
+    assert.equal(spray.target, first.target)
+    assert.ok(scene.children.includes(spray.mesh))
+    assert.equal(first.mesh, sheet)
+    assert.ok(first.visible && first.inView && first.age > 0 && first.age < 0.3)
+    assert.ok(first.target.isWebGLRenderTarget && first.target.texture.type === T.HalfFloatType)
+    assert.equal(renderer.target, screen)
+    assert.equal(sheet.visible, false)
+    assert.equal(sheet.material.uniforms.elapsed.value, 0)
+    frame(g, camera)
+    assert.equal(sheet.visible, false)
+    assert.equal(spray.mesh.visible, false)
+    assert.equal(mirrors.length, 1)
+    assert.equal(mirrors[0].layers.test(sheet.layers), false)
+    frame.impact(31.3, 24.34, 1.8)
+    g.time += 1 / 60
+    frame(g, camera)
+    assert.equal(sheet.visible, true)
+    assert.equal(spray.mesh.visible, true)
+    assert.equal(mirrors.length, 2)
+    assert.equal(warmups.length, 2)
+    g.time = 0
+    frame(g, camera)
+    assert.equal(spray.mesh.visible, false)
+  }
+})
+
+test('a failed splash warmup restores the caller’s render target', () => {
+  const prior = {}
+  let bound = prior
+  const renderer = {
+    getRenderTarget: () => bound,
+    setRenderTarget: (target) => {
+      bound = target
+    },
+    render() {
+      assert.notEqual(bound, prior)
+      throw new Error('test draw failed')
+    },
+  }
+  assert.throws(() => sea(new T.Scene(), renderer, true), /test draw failed/)
+  assert.equal(bound, prior)
 })

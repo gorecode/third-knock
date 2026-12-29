@@ -1,0 +1,76 @@
+node --test tests/captions.test.mjs · Node 24.22.2 · selected output (stack traces omitted)
+
+[B 1ae8faa, first regression before editing Game.signal]
+✖ recorded pump input never brings back the old rattle when the splash expires (55.040547ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: at 87.617 s
+  + actual - expected
+  + 'Др-р-р…  металл'
+  - undefined
+
+[B 1ae8faa, full suite]
+✖ recorded pump input never brings back the old rattle when the splash expires (100.036135ms)
+✖ expiry is exclusive, including across pause and a same-tick replacement (0.565085ms)
+✔ identical knocks renew the caption and a different source changes its bearing (0.361358ms)
+✔ pump masks the valve and a fresh series restores the real rattle (3.365452ms)
+✔ death clears even unexpired captions on retry at the hatch or generator (0.435274ms)
+✔ entering and launching clear the slot, all three ending sounds get their own captions (0.985532ms)
+ℹ tests 6
+ℹ pass 4
+ℹ fail 2
+  AssertionError [ERR_ASSERTION]: at 87.617 s
+  + actual - expected
+  + 'Др-р-р…  металл'
+  - undefined
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  + 'Др-р-р…  металл'
+  - undefined
+
+[C negative control, reject a signal if its text equals the last caption]
+✔ recorded pump input never brings back the old rattle when the splash expires (108.592832ms)
+✔ expiry is exclusive, including across pause and a same-tick replacement (0.318248ms)
+✖ identical knocks renew the caption and a different source changes its bearing (0.837167ms)
+✔ pump masks the valve and a fresh series restores the real rattle (3.147479ms)
+✔ death clears even unexpired captions on retry at the hatch or generator (0.377568ms)
+✖ entering and launching clear the slot, all three ending sounds get their own captions (1.76377ms)
+ℹ tests 6
+ℹ pass 4
+ℹ fail 2
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  1.85 !== 2.35
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+    [
+      'Снаружи   •   Тук',
+  -   'Снаружи   •   Тук',
+  -   'Снаружи   •   Тук'
+    ]
+
+[C negative control, keep a signal while until >= time]
+✔ recorded pump input never brings back the old rattle when the splash expires (165.122542ms)
+✖ expiry is exclusive, including across pause and a same-tick replacement (1.184399ms)
+✔ identical knocks renew the caption and a different source changes its bearing (0.221971ms)
+✔ pump masks the valve and a fresh series restores the real rattle (3.922191ms)
+✔ death clears even unexpired captions on retry at the hatch or generator (0.583328ms)
+✔ entering and launching clear the slot, all three ending sounds get their own captions (1.618151ms)
+ℹ tests 6
+ℹ pass 5
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  + 'Всплеск'
+  - undefined
+
+[C c03128f, full suite]
+✔ recorded pump input never brings back the old rattle when the splash expires (58.963105ms)
+✔ expiry is exclusive, including across pause and a same-tick replacement (0.304473ms)
+✔ identical knocks renew the caption and a different source changes its bearing (0.196743ms)
+✔ pump masks the valve and a fresh series restores the real rattle (1.372557ms)
+✔ death clears even unexpired captions on retry at the hatch or generator (0.203597ms)
+✔ entering and launching clear the slot, all three ending sounds get their own captions (0.56258ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0

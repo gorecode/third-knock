@@ -1,0 +1,554 @@
+[
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "cold",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 145,
+            "interval": 170.8,
+            "submit": 145,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 15,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 3.5,
+            "interval": 3.8,
+            "submit": 3.5,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.9,
+            "interval": 15.9,
+            "submit": 2.9,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.3,
+            "interval": 15.8,
+            "submit": 2.3,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.6,
+            "interval": 16.6,
+            "submit": 2.6,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "noMirror",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 118.5,
+            "interval": 147.7,
+            "submit": 118.5,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 15,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 2.1,
+            "interval": 2.4,
+            "submit": 2.1,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 2.5,
+            "interval": 5,
+            "submit": 2.5,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 2.1,
+            "interval": 22.1,
+            "submit": 2.1,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 2.2,
+            "interval": 10.9,
+            "submit": 2.2,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "noCrown",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 4.6,
+            "interval": 32.6,
+            "submit": 4.6,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 3,
+            "interval": 47.2,
+            "submit": 3,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 9.2,
+            "interval": 71.7,
+            "submit": 9.2,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.9,
+            "interval": 48.9,
+            "submit": 2.9,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.6,
+            "interval": 40.2,
+            "submit": 2.6,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "prime",
+    "live": true,
+    "warm": 6.4,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 2.7,
+            "interval": 31.5,
+            "submit": 2.7,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.7,
+            "interval": 27.1,
+            "submit": 2.7,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 8.2,
+            "interval": 73.9,
+            "submit": 8.2,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 5,
+            "interval": 68.6,
+            "submit": 5,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 7.9,
+            "interval": 55.5,
+            "submit": 7.9,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "prime",
+    "live": true,
+    "warm": 8.8,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 2.9,
+            "interval": 31.1,
+            "submit": 2.9,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.9,
+            "interval": 34.7,
+            "submit": 2.9,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 3.6,
+            "interval": 49.1,
+            "submit": 3.6,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.8,
+            "interval": 40,
+            "submit": 2.8,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 11.5,
+            "interval": 66.1,
+            "submit": 11.5,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "noCrown",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 3.3,
+            "interval": 30.9,
+            "submit": 3.3,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.4,
+            "interval": 26.4,
+            "submit": 2.4,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.1,
+            "interval": 36.8,
+            "submit": 2.1,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.8,
+            "interval": 47.9,
+            "submit": 2.8,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          },
+          {
+            "ms": 2.7,
+            "interval": 42.3,
+            "submit": 2.7,
+            "mirrors": 1,
+            "sheets": 0,
+            "before": 15,
+            "after": 15,
+            "triangles": 194688
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "noMirror",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 159.6,
+            "interval": 194.2,
+            "submit": 159.6,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 15,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 2.1,
+            "interval": 2.4,
+            "submit": 2.1,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 6.1,
+            "interval": 15.1,
+            "submit": 6.1,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 3.6,
+            "interval": 14.5,
+            "submit": 3.6,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          },
+          {
+            "ms": 3.4,
+            "interval": 66.2,
+            "submit": 3.4,
+            "mirrors": 0,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 119051
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  },
+  {
+    "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+    "mode": "cold",
+    "live": true,
+    "warm": 0,
+    "poses": [
+      {
+        "t": 85.333,
+        "x": 26.53,
+        "z": 25.41,
+        "trials": [
+          {
+            "ms": 127.4,
+            "interval": 167.8,
+            "submit": 127.4,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 15,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 4.8,
+            "interval": 5.4,
+            "submit": 4.8,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 3.5,
+            "interval": 3.8,
+            "submit": 3.5,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 3.4,
+            "interval": 16.8,
+            "submit": 3.4,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          },
+          {
+            "ms": 2.9,
+            "interval": 34.6,
+            "submit": 2.9,
+            "mirrors": 1,
+            "sheets": 1,
+            "before": 16,
+            "after": 16,
+            "triangles": 196544
+          }
+        ]
+      }
+    ],
+    "dims": [
+      678,
+      382
+    ]
+  }
+]

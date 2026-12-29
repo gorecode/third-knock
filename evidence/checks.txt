@@ -1,0 +1,57 @@
+2026-12-28T10:42:02+01:00
+/home/enikey/projects/third-knock
+feature/third-knock
+a47fd24c8d07c843f2fd077d84b014f7b36026a6
+
+> third-knock@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ first click, ankle depth, true knocks before the reply, no power bypass (6.309742ms)
+✔ swap levels gradually, lock first cycle then reverse, pit never drains (22.012207ms)
+✔ solid corner blocks view, pump and footfalls compete, sight wins, break chase (2.346287ms)
+✔ hunter follows connected floor to machinery then investigates and leaves (12.481951ms)
+✔ silence unmasks the valve, reply follows beast, pump hides rattle (4.384735ms)
+✔ pause freezes input, knocks, level, air and hunter, restore only at surface (2.093089ms)
+✔ drown before and after checkpoint, no inherited rescue or chase (6.623192ms)
+✔ catch has warning and grace period (0.861583ms)
+✔ reversible hatch, launch and ending false (1.023211ms)
+✔ reversible hatch, launch and ending true (5.478726ms)
+✔ a short tap works at a console, holding never repeats or launches (0.418915ms)
+✔ initial reply is attached to the dormant hunter (0.5193ms)
+✔ marked exit above pit gives air throughout flooding and draining (0.195121ms)
+✔ losing focus during death cannot silently resume a new attempt (0.177718ms)
+✔ a water sprint carries around the bend, a quiet step does not, restoring pump diverts it (1.500413ms)
+✔ wall collision bounds the player and water slows a sprint (5.856746ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.708948
+
+> third-knock@1.0.0 typecheck
+> tsc --noEmit
+
+
+> third-knock@1.0.0 lint
+> biome lint src tests scripts --diagnostic-level=warn
+
+Checked 10 files in 19ms. No fixes applied.
+
+> third-knock@1.0.0 build
+> node scripts/build.mjs
+
+dist/THREE-LICENSE.txt: OK
+dist/game.js: OK
+dist/index.html: OK
+Negative control on altered log
+AssertionError [ERR_ASSERTION]: water is missing its death event
+Independent offline rebuild
+> third-knock@1.0.0 build
+> node scripts/build.mjs
+
+dist/THREE-LICENSE.txt: OK
+dist/game.js: OK
+dist/index.html: OK

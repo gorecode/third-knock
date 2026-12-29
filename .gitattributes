@@ -1,0 +1,7 @@
+dist/game.js linguist-generated=true whitespace=-trailing-space
+dist/index.html linguist-generated=true
+evidence/*.jsonl linguist-generated=true
+evidence/v2/**/*.jsonl linguist-generated=true
+evidence/v2/*.jsonl linguist-generated=true
+evidence/v4/**/*.jsonl linguist-generated=true
+evidence/v4/**/*.json linguist-generated=true

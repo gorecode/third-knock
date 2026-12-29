@@ -1,0 +1,45 @@
+C actors
+✖ both lever throws stay inside the glove over lateral approaches and from the side
+✖ fingers open, seat around the bar, and return to rest without deforming the shared mesh
+✖ a stopped hunter turns by stepping around planted feet and brakes before reversing
+✖ striking paw accelerates into the surface, then stops with a delayed shoulder recoil
+
+First pass standby
+✖ after silencing the pump the diver clears the line of sight to the striking claw
+
+Second pass grip and pivot
+✖ the exported glove clears the metal on the way in, during both throws and on release
+✖ during a fast escape turn the hips trail the helmet and recover without changing aim
+
+Drop momentum on releasing sprint
+✖ after releasing reverse sprint the loaded hip still resists the recorded turn
+
+Suppress the immediate mirror refresh
+✖ the impact refreshes its reflection and survives overlapping steps without leaking into a retry
+
+Allow a step to evict the strike
+✖ the impact refreshes its reflection and survives overlapping steps without leaking into a retry
+
+Freeze the moving lens
+✖ the moving hand catches the work light during the pull, then the lens settles
+
+Black out the return lamp
+✖ the amber turn light stays over the return rail with the machine off and on
+
+Remove the roll of the tank
+✖ during a fast escape turn the hips trail the helmet and recover without changing aim
+
+Omit near-camera fade
+✖ only distant chitin can bypass the camera fade, including when a limb stretches close
+
+Disable wall occlusion
+✖ solid corridor walls hide entire batches but leave partial openings in view
+
+Skip field of view
+✖ the glass and hatch are not occluders, clearing the view restores a prior cull
+
+Drop the offset
+✖ the pursuit report uses the 30 complete seconds after the 100 ms offset including the flooded bend
+
+Accept a missing corner
+✖ incomplete or off-route runs and recordings cannot stand in for a benchmark

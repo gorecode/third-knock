@@ -1,0 +1,9 @@
+{"name":"C1","original":{"pause":2,"error":0.006907,"bend":6101},"short":{"bend":6105},"long":{"death":99.8}}
+{"name":"D1","original":{"pause":4,"error":0.007014,"bend":6104},"short":{"bend":6106},"long":{"death":99.817}}
+{"name":"C2","original":{"pause":7,"error":0.006985,"bend":6126},"short":{"bend":6125},"long":{"death":100.117}}
+{"name":"D2","original":{"pause":3,"error":0.006899,"bend":6176},"short":{"bend":6179},"long":{"death":101}}
+{"name":"C3","original":{"pause":7,"error":0.006985,"bend":6148},"short":{"bend":6147},"long":{"death":100.483}}
+{"name":"D3","original":{"pause":3,"error":0.006985,"bend":6106},"short":{"bend":6109},"long":{"death":99.867}}
+{"name":"aborted","original":{"pause":24,"error":0.006899,"death":101.783},"short":{"bend":6228},"long":{"death":101.8}}
+{"name":"aborted-again","original":{"pause":28,"error":0.006821,"death":101.517},"short":{"bend":6211},"long":{"death":101.533}}
+{"name":"aborted-third","original":{"pause":21,"error":0.006771,"death":100.617},"short":{"bend":6156},"long":{"death":100.633}}

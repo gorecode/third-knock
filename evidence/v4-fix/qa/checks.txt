@@ -1,0 +1,8 @@
+D episode 30.625000 s 735 video frames + audio
+D side 30.708333 s 737 video frames + audio
+water hatch 2415 ms
+catch generator 2416 ms
+solo Снаружи   •   Тук
+pair Из-под пола   •   Тук
+First draw controls, launch and pursuit stamps OK
+Mixed scale rejected, warm splash visible, turn replay and historical peaks OK

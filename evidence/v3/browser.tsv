@@ -1,0 +1,56 @@
+scenario	browser_ms	simulation_s	kind	text
+episode	68549	66.633	knock	Тук  •  тук    •    тук
+episode	70712	68.817	knock	Тук
+episode	71290	69.383	knock	Тук  •  тук
+episode	72233	70.333	knock	Тук  •  тук    •    тук
+episode	73019	71.117	use	pump
+episode	73020	71.117	hunter	patrol
+episode	73513	71.617	knock	Тук
+episode	74077	72.183	knock	Тук  •  тук
+episode	75057	73.133	knock	Тук  •  тук    •    тук
+episode	75331	73.433	rattle	Др-р-р…  металл
+episode	77213	75.317	knock	Тук
+episode	77799	75.883	knock	Тук  •  тук
+episode	78736	76.833	knock	Тук  •  тук    •    тук
+episode	81414	79.517	hunter	chase
+episode	83523	81.633	knock	Тук
+episode	84102	82.2	knock	Тук  •  тук
+episode	85093	83.15	knock	Тук  •  тук    •    тук
+episode	85240	83.333	grip	-
+episode	85340	83.45	rattle	Др-р-р…  металл
+episode	86284	84.383	strike	Всплеск
+episode	87173	85.25	use	pump
+episode	87681	85.75	knock	Тук
+episode	88219	86.317	knock	Тук  •  тук
+episode	89183	87.267	knock	Тук  •  тук    •    тук
+episode	91361	89.45	knock	Тук
+episode	91920	90.017	knock	Тук  •  тук
+episode	92864	90.967	knock	Тук  •  тук    •    тук
+episode	97548	95.633	hunter	search
+episode	97548	95.65	hunter	pump
+pair	1746	0	start	hatch
+pair	137643	135.883	use	hatch
+pair	138362	136.617	use	exit
+pair	139027	137.283	use	hatch
+pair	145856	144.117	use	launch
+pair	148532	146.733	knock	Из кресла   •   Тук
+pair	149105	147.3	knock	Из кресла   •   Тук
+pair	149992	148.25	knock	Из-под пола   •   Тук
+pair	153393	151.633	ending	pair
+solo	2655	0	start	hatch
+solo	80282	77.617	use	hatch
+solo	87116	84.483	use	launch
+solo	89734	87.1	knock	Снаружи   •   Тук
+solo	90295	87.667	knock	Снаружи   •   Тук
+solo	91242	88.617	knock	Снаружи   •   Тук
+solo	94638	92	ending	solo
+water	1760	0	start	hatch
+water	24736	22.967	pause	-
+water	26014	22.967	resume	-
+water	26373	23.3	pause	-
+water	27448	23.3	resume	-
+water	37177	32.983	death	Закончился воздух
+water	39578	0	start	hatch
+catch	2110	0	start	hatch
+catch	82109	80.033	death	Хищник настиг вас
+catch	84532	0	start	generator

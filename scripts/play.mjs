@@ -1,3 +1,4 @@
+import { measure } from './verify-v2.mjs'
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -6,10 +7,10 @@ import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 
 const scenario = process.argv[2] || 'solo',
-  dir = process.env.OUT || 'evidence'
+  dir = process.env.OUT || '.scratch/replay-b'
 const record = process.argv.includes('--record')
 const base = process.env.BASE || 'http://127.0.0.1:4173'
-assert.ok(['pair', 'solo', 'water', 'catch', 'chase', 'perf'].includes(scenario))
+assert.ok(['pair', 'solo', 'water', 'catch', 'chase', 'perf', 'episode', 'survey'].includes(scenario))
 await mkdir('.scratch', { recursive: true })
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({
@@ -24,7 +25,9 @@ const browser = await chromium.launch({
     '--disable-features=Translate',
   ],
 })
-const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+const hd = { width: 1280, height: 720 }
+const approach = process.env.SMALL === '1' && ['perf', 'episode', 'survey'].includes(scenario)
+const context = await browser.newContext({ viewport: approach ? { width: 640, height: 360 } : hd })
 const page = await context.newPage()
 const log = [],
   blocked = [],
@@ -34,6 +37,10 @@ page.on('pageerror', (e) => {
   console.error(e)
 })
 page.on('console', (m) => {
+  if (m.type() === 'error') {
+    errors.push(m.text())
+    console.error(m.text().substring(0, 800))
+  }
   if (m.text().startsWith('TK ')) {
     const e = JSON.parse(m.text().slice(3))
     log.push(e)
@@ -98,9 +105,11 @@ async function startRecording() {
     { stdio: ['pipe', 'ignore', 'inherit'] },
   )
   await page.evaluate(() => window.audioTap.start())
+  log.push({ kind: 'recordStart', ms: await page.evaluate(() => performance.now()) })
 }
 async function stopRecording(name) {
   if (!record) return
+  log.push({ kind: 'recordEnd', ms: await page.evaluate(() => performance.now()) })
   const ending = once(encoder, 'exit')
   encoder.stdin.write('q')
   const buffer = await page.evaluate(
@@ -133,9 +142,9 @@ async function stopRecording(name) {
       '-threads',
       '4',
       '-preset',
-      'fast',
+      'veryfast',
       '-b:v',
-      '1150k',
+      '2200k',
       '-c:a',
       'aac',
       '-b:a',
@@ -150,11 +159,28 @@ async function stopRecording(name) {
   assert.equal((await once(ff, 'exit'))[0], 0)
 }
 const state = async () => JSON.parse(await page.getAttribute('canvas', 'data-stats'))
-const shot = (name) => page.screenshot({ path: dir + '/' + name + '.jpg', quality: 90 })
+async function shot(name) {
+  const path = dir + '/' + name
+  const pair = process.env.STILLS === '1' && scenario === 'episode' && !record
+  if (!pair) return page.screenshot({ path: path + '.jpg', quality: 94 })
+  await page.keyboard.press('Escape')
+  const frozen = await until((s) => s.paused)
+  const cover = '#menu{display:none!important}'
+  await page.screenshot({
+    path: path + '.jpg',
+    quality: 96,
+    style: cover + '#hud[hidden]{display:block!important}',
+  })
+  await page.screenshot({ path: path + '-clean.jpg', quality: 96, style: cover })
+  assert.deepEqual(await state(), frozen)
+  log.push({ kind: 'still', name, stats: frozen })
+  await click()
+  await until((s) => !s.paused)
+}
 const down = (code) => page.keyboard.down(code),
   up = (code) => page.keyboard.up(code)
 async function until(test, timeout = 15000) {
-  const deadline = Date.now() + timeout
+  const deadline = Date.now() + timeout * Number(process.env.TIMEOUT_FACTOR || 1)
   while (Date.now() < deadline) {
     const s = await state()
     if (s && test(s)) return s
@@ -172,14 +198,19 @@ async function click() {
   await page.mouse.click(mx, my)
   await wait(350)
 }
-async function look(yaw, pitch = 0.13, smooth = false) {
+async function look(yaw, pitch = 0.13, smooth = false, tries = 3) {
   const initial = await state()
   const delta = Math.atan2(Math.sin(yaw - initial.yaw), Math.cos(yaw - initial.yaw))
   mx += Math.round(delta / 0.0026)
   my += Math.round((pitch - initial.pitch) / 0.0023)
-  await page.mouse.move(mx, my, { steps: smooth ? 16 : 1 })
-  await wait(86)
-  const s = await state()
+  const sample = log.findLast((e) => e.kind === 'fps')
+  const turnMs = Math.abs(delta) > 1.65 ? 540 : 310
+  const steps = sample ? Math.min(9, Math.max(1, Math.round((sample.frames * turnMs) / sample.duration))) : 1
+  await page.mouse.move(mx, my, { steps: smooth ? steps : 1 })
+  const aligned = (s) => Math.cos(yaw - s.yaw) > 0.99998 && Math.abs(pitch - s.pitch) < 0.005
+  const s = await until(aligned, 380).catch(() => state())
+  if (!aligned(s) && tries > 0) return look(yaw, pitch, false, tries - 1)
+  assert.ok(aligned(s), 'mouse alignment')
   assert.ok(Math.cos(yaw - s.yaw) > 0.99, 'mouse ' + yaw + ' ' + s.yaw)
 }
 async function go(x, z, { slow = false, reverse = false, smooth = false, pitch = 0.14 } = {}) {
@@ -211,7 +242,7 @@ async function use(name, ms) {
   const a = await state()
   assert.equal(a.action, name)
   await down('KeyE')
-  await wait(ms)
+  await until((s) => s.time - a.time >= ms / 1000, ms + 2600)
   await up('KeyE')
   await wait(100)
   assert.ok(
@@ -250,6 +281,9 @@ async function finish(pair) {
   await wait(1600)
   await go(-1.65, -7.84, { slow: true })
   await use('launch', 2600)
+  const launch = log.find((e) => e.event?.kind === 'use' && e.event.text === 'launch')
+  await until((s) => s.phase === 'ascent' && s.time >= launch.event.time + 3.04)
+  await shot(scenario + '-ascent')
   await until((s) => s.phase === 'end')
   await wait(1300)
   await shot(scenario + '-ending')
@@ -261,11 +295,94 @@ async function consoleVisit() {
   await look(2.94, 0.15, true)
   await wait(600)
 }
+async function screen() {
+  if (approach) {
+    await page.setViewportSize(hd)
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
+  }
+  const size = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')
+    return {
+      width: innerWidth,
+      height: innerHeight,
+      w: canvas.width,
+      h: canvas.height,
+      ms: performance.now(),
+    }
+  })
+  assert.equal(size.width, 1280)
+  assert.equal(size.height, 720)
+  assert.ok(size.w >= 540 && Math.abs(size.w * 9 - size.h * 16) <= 16)
+  log.push({ kind: 'viewport', ...size })
+}
+async function episode() {
+  await go(23.2, 25.9)
+  await look(1.56, 0.02, true)
+  await screen()
+  await startRecording()
+  await go(26.29, 25.92, { slow: true, pitch: 0.03 })
+  await look(1.125, 0.025, true)
+  await shot('approach')
+  await wait(265)
+  const before = await state()
+  await down('KeyE')
+  await until((s) => !s.pump)
+  await up('KeyE')
+  await until((s) => s.time > before.time + 0.28)
+  await shot('lever')
+  await until((s) => s.time > before.time + 1.15)
+  const hold = await state()
+  await down('KeyA')
+  await until((s) => s.p.z <= 25.66 || s.time > hold.time + 0.62)
+  await up('KeyA')
+  await until((s) => s.time > before.time + 2.7)
+  await look(0.88, -0.01, true)
+  await wait(1100)
+  await look(1.09, 0.025, true)
+  await until((s) => s.mode === 'chase', 18000)
+  const archSequence = 'brace' in before
+  const exitDistance = archSequence ? 32.3 : 35.15
+  await until((s) => s.beast.x < (archSequence ? 35.5 : 37.5))
+  await shot('silhouette')
+  await until((s) => s.beast.x < (archSequence ? 33.2 : 36.1))
+  await shot('frame')
+  await until((s) => s.beast.x < exitDistance || s.brace > 1.27)
+  await shot('strike')
+  await until((s) => s.beast.x < exitDistance || s.brace > 1.45)
+  if ((await state()).p.z < 25.83) {
+    await down('KeyD')
+    await until((s) => s.p.z >= 25.86)
+    await up('KeyD')
+  }
+  await down('KeyE')
+  const on = await until((s) => s.pump)
+  await up('KeyE')
+  await until((s) => s.time > on.time + 0.69)
+  await go(17.8, 22.4, { reverse: true, smooth: true, pitch: 0.048 })
+  await go(15.7, 9, { smooth: true, pitch: 0.085 })
+  await go(9.8, 7.2, { smooth: true, pitch: 0.06 })
+  await look(-0.965, 0.08, true)
+  await wait(400)
+  await shot('escape')
+  const end = await state()
+  assert.equal(end.phase, 'live')
+  assert.ok(end.time > before.time && !['chase', 'dormant'].includes(end.mode))
+  assert.ok(!log.some((e) => e.event?.kind === 'death'))
+  await stopRecording('episode')
+}
+
 async function play() {
-  await page.goto(base + '/?trace')
+  await page.goto(base + '/?trace&' + (process.env.PROFILE || ''), { timeout: 90000 })
   await page.locator('button:enabled').waitFor()
   await click()
   await until((s) => s.phase === 'live')
+  if (process.env.CLEAN === '1') {
+    await page.keyboard.press('KeyH')
+    await page.keyboard.press('KeyH')
+    await until((s) => s.hud === 'hidden')
+  }
   if (scenario === 'water') {
     await go(16, 6)
     await go(16, 24)
@@ -305,23 +422,57 @@ async function play() {
     await shot('glass')
   }
   await power()
+  if (scenario === 'episode') return episode()
+  if (scenario === 'survey') {
+    await go(26.65, 26.67)
+    await screen()
+    await page.keyboard.press('KeyH')
+    await until((s) => s.hud === 'detailed')
+    await page.keyboard.press('KeyH')
+    await until((s) => s.hud === 'hidden')
+    for (const [label, yaw] of [
+      ['panel', 2.45],
+      ['side', 1.31],
+      ['left', 0.18],
+      ['back', -0.95],
+      ['wall', -2.24],
+    ]) {
+      await look(yaw, 0.12, true)
+      await shot(label)
+      const { phase, hud, p, yaw: angle } = await state()
+      log.push({
+        kind: 'angle',
+        label,
+        phase,
+        hud,
+        p,
+        angle,
+        ms: await page.evaluate(() => performance.now()),
+      })
+    }
+    await page.keyboard.press('KeyH')
+    await until((s) => s.hud === 'normal')
+    await go(24, 22)
+    assert.equal((await state()).phase, 'live')
+    return
+  }
   if (scenario === 'solo') {
     await go(16, 0)
     await finish(false)
   } else if (scenario === 'pair') {
     await consoleVisit()
     await use('pump', 500)
-    await wait(3000)
+    await wait(2350)
     await look(0.75, 0.05, true)
-    await wait(2700)
+    await wait(1650)
     await look(Math.PI, 0.13, true)
     await use('pump', 490)
     await go(32, 23)
     await go(32, -1.84)
     await down('KeyE')
-    await wait(4900)
+    await until((s) => s.pressure > 0.405)
     await shot('valve')
-    await wait(7900)
+    await until((s) => s.pressure >= 1)
     await up('KeyE')
     assert.equal((await state()).pressure, 1)
     await go(32, 24)
@@ -358,28 +509,28 @@ async function play() {
     assert.equal((await state()).power, true)
   } else {
     await consoleVisit()
+    await screen()
     let start = log.at(-1).ms
     await startRecording()
     await wait(2200)
     await use('pump', 500)
     await look(0.7, 0.06, true)
-    await wait(3400)
+    await wait(3000)
     await look(1.63, 0.085, true)
-    await wait(5200)
-    await until((s) => s.mode === 'chase', 5000)
+    await until((s) => s.mode === 'chase' && s.beast.x < 36.5, 18000)
     if (record) await shot('hunter')
     await use('pump', 520)
     if (scenario === 'perf') {
-      const pursuit = log.find((e) => e.event?.kind === 'hunter' && e.event.text === 'chase')
+      const pursuit = log.findLast((e) => e.event?.kind === 'hunter' && e.event.text === 'chase')
       start = pursuit.ms + 100
-      await until((s) => s.time > pursuit.event.time + 4.25)
+      await until((s) => s.beast.x <= 30.25)
       for (const [x, z] of [
         [16, 24],
-        [12.55, 9],
-        [19.42, 9],
-        [19.42, 32],
-        [12.55, 32],
-        [12.55, 9],
+        [12.86, 9],
+        [19.08, 9],
+        [19.08, 32],
+        [12.86, 32],
+        [12.86, 9],
       ]) {
         await go(x, z, { reverse: true })
       }
@@ -396,25 +547,11 @@ async function play() {
     await look(Math.PI / 2, 0.1, true)
     await wait(Math.max(2000, 38000 - (log.at(-1).ms - start)))
     await stopRecording('chase')
-    const frames = log.filter((e) => e.kind === 'frame' && e.ms >= start && e.ms < start + 30000)
-    const counts = Array.from(
-      { length: 30 },
-      (_, i) => frames.filter((e) => Math.floor((e.ms - start) / 1000) === i).length,
-    )
-    assert.ok(frames.some((e) => e.mode === 'chase' && e.water > 0))
-    console.log('fps', counts, counts.filter((n) => n >= 30).length)
+    const sample = measure(log, start)
+    console.log('fps', sample.counts, sample.counts.filter((n) => n >= 30).length)
     await writeFile(
       dir + (scenario === 'perf' ? '/fps.json' : '/chase-fps.json'),
-      JSON.stringify(
-        {
-          start,
-          counts,
-          chaseFrames: frames.filter((e) => e.mode === 'chase').length,
-          waterFrames: frames.filter((e) => e.water > 0).length,
-        },
-        null,
-        2,
-      ),
+      JSON.stringify(sample, null, 2),
     )
   }
 }
@@ -432,7 +569,17 @@ try {
   await writeFile(
     dir + '/' + scenario + '.jsonl',
     [
-      { scenario, browser: browser.version(), record, errors, blocked, base, utc: new Date().toISOString() },
+      {
+        scenario,
+        browser: browser.version(),
+        record,
+        approach,
+        quality: process.env.PROFILE || 'auto',
+        errors,
+        blocked,
+        base,
+        utc: new Date().toISOString(),
+      },
       ...log,
     ]
       .map((a) => JSON.stringify(a))

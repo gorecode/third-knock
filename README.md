@@ -1,22 +1,26 @@
 # Третий стук
 
-## [Играть](https://gorecode.github.io/third-knock/)
+## [Играть](https://gorecode.github.io/third-knock/) · опубликованная ранее версия
 
-Нужен настольный браузер с WebGL 2.
+**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-d/evidence/v4-fix/third-knock-d.zip)** · D доступна в ZIP. Страница на GitHub Pages осталась без изменений.
+
+[Эпизод C](evidence/v4/C/episode.mp4) · [Эпизод D](evidence/v4-fix/D/episode.mp4) · [Удар и погоня после проверки](evidence/v4-fix/README.md) · [D до правки](evidence/v4/D/episode.mp4) · [Сравнение и замеры](evidence/v4/README.md) · [Звуковые подсказки C](evidence/v3/)
+
+**[Скачать версию B для компьютера](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-b/evidence/v2/third-knock-b.zip)** · [Игровая запись со звуком](evidence/v2/episode.mp4) · [Сравнение с A](evidence/v2/report.md)
 
 На станции под водой погас свет. Надо добраться до генератора, но за переборкой кто-то просит о помощи. Лучше играть в наушниках. Удары, направление и шум механизмов дублируются текстом.
 
-![Центральный шлюз](evidence/start.jpg)
+![Удар лапы у насоса, игровой кадр D](evidence/v4-fix/D/strike.jpg)
 
-## Запуск
+## Запуск D
 
-В корне проекта выполните
+Распакуйте ZIP и выполните в папке, где лежит каталог `dist`
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Откройте [127.0.0.1:4173](http://127.0.0.1:4173/) в настольном Chromium с WebGL 2 и нажмите «Играть». Вся игра находится в `dist/`. Эту папку можно перенести на другую машину. Для игры достаточно локального HTTP-сервера и браузера. Интернет, установка пакетов и сборка для запуска не нужны.
+Откройте [127.0.0.1:4173](http://127.0.0.1:4173/) в настольном Chromium с WebGL 2 и аппаратным ускорением и нажмите «Играть». В корне репозитория можно использовать `npm run serve`. Все ресурсы уже в `dist/`. Интернет и установка пакетов для игры не нужны.
 
 | Клавиши | Действие |
 |---|---|
@@ -24,8 +28,11 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 | Shift | Бежать. Следите за шумом и воздухом при погружении |
 | E | Использовать ближайший предмет. Если есть полоса прогресса, удерживать |
 | Esc | Пауза. Продолжение только по кнопке |
+| H | Обычные подсказки → подробные предупреждения → скрыть интерфейс и субтитры → обычные подсказки |
 
-После отключения света ориентируйтесь по табличкам у люка. Запасной предохранитель лежит у входа на мостик. После первого цикла насос можно переключать у генератора и на развилке. Воздух пополняется при всплытии. По жёлтым стрелкам можно выйти из глубокого кармана.
+Для сравнения с концептом откройте [полный профиль](http://127.0.0.1:4173/?quality=full). Это штатный режим для видеокарты. На llvmpipe и SwiftShader включается [экономный профиль](http://127.0.0.1:4173/?quality=eco) с пониженным внутренним разрешением. Переключатель на стартовом экране перезагружает страницу.
+
+Запасной предохранитель лежит у входа на мостик. После первого цикла насос можно переключать у генератора и на развилке. Воздух пополняется при всплытии. По жёлтым стрелкам можно выйти из глубокого кармана.
 
 В капсуле идите к креслам для запуска. До окончания отсчёта можно отпустить E, вернуться к двери и выйти. Контрольная точка действует до перезагрузки страницы или новой игры.
 
@@ -39,36 +46,71 @@ npm test
 npm run typecheck
 npm run lint
 npm run build
-sha256sum -c evidence/SHA256SUMS
+node scripts/check-pages.mjs
+sha256sum -c evidence/v4-fix/SHA256SUMS
 npm run serve
 ```
 
-Правила симуляции находятся в `src/game.ts`, сцена и персонажи в `src/station.ts`, `src/actors.ts` и `src/material.ts`, звук в `src/sound.ts`. Интерфейс и ввод находятся в `index.html` и `src/main.ts`. Лицензия Three.js включена в сборку.
+Симуляция находится в `src/game.ts`, геометрия станции в `station.ts` и `industry.ts`, персонажи в `actors.ts` и `cast.ts`, эффекты в `lighting.ts`, `film.ts`, `material.ts`, `economy.ts` и `water.ts`. Интерфейс, ввод и звук находятся в `index.html`, `src/main.ts`, `src/interface.ts` и `src/sound.ts`. Лицензия Three.js включена в сборку.
 
-## GitHub Pages
+### Модели
 
-[Game and Pages](https://github.com/gorecode/third-knock/actions/workflows/pages.yml) проверяет каждый PR в `main`. После установки через `npm ci` выполняются тесты, проверка типов, линтер и сборка. Проверка `node scripts/check-pages.mjs` допускает только три файла и относительный путь к `game.js`. Если сборка отличается от сохранённого в Git `dist/`, обновите его командой `npm run build` и включите результат в PR.
-
-Автопубликация запускается при обновлении `main` после успешных проверок. В Pages отправляются только `dist/index.html`, `dist/game.js` и `dist/THREE-LICENSE.txt`. [Первая публикация](https://github.com/gorecode/third-knock/actions/runs/52270951481) выполнена отдельно из проверенной ветки до слияния PR. Записи в `evidence/` относятся к исходному эксперименту до публикации. Его контрольные суммы фиксируют именно ту версию.
-
-## Воспроизведение браузерных проверок
-
-Следующие шаги раскрывают сюжет. На Linux нужны Xvfb, Chromium, FFmpeg с libx264 и ffprobe. Оставьте сервер на порту 4173 и откройте второй терминал. Укажите установленный Chromium через `CHROME` или установите его командой `npx playwright install chromium`. На этой машине использовался путь из примера.
+Готовый GLB лежит в `art/`. Для повторного экспорта из Blender без оконного интерфейса использовались Linux x86-64, Python 3.11 и uv.
 
 ```sh
-export CHROME="$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
-export OUT=.scratch/replay
-for run in water catch perf; do
-  xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs "$run" || exit 1
-done
-for run in solo pair chase; do
-  xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs "$run" --record || exit 1
-done
-node scripts/verify.mjs
+uv venv --python 3.11 .scratch/blender
+uv pip install --python .scratch/blender/bin/python bpy==4.5.3 numpy==1.26.4 pillow==13.0.0
+.scratch/blender/bin/python -B art/test_cast.py
+.scratch/blender/bin/python -B art/cast.py
+npm run build
+cmp art/cast.glb dist/cast.glb
 ```
 
-`BASE` меняет адрес локального сервера. Для записи скрипт захватывает окно X11 и копию выхода Web Audio. Смещение окна подобрано для проверенной версии Chromium под Xvfb. На другом оконном менеджере проверьте границы кадра. Маршрут зависит от времени подачи ввода, особенно при разворотах в погоне.
+При проверке зависимостей `uv pip check` сообщил о несовместимости платформы для bpy 4.5.3. В установленном файле WHEEL стоит метка `cp39`. На этой машине модуль загрузился в CPython 3.11.15, прошёл 11 тестов и повторил экспорт побайтно. Для запуска игры и пересборки из готового GLB Blender не нужен.
 
-Скрипт читает телеметрию со страницы `/?trace`. Действия выполняет мышью и клавиатурой Playwright. Внешние запросы страницы блокируются. В журналах `ms` измеряется от начала навигации, `t` и `event.time` — в игровых секундах от начала попытки. Параметр `OUT` позволяет оставить исходные доказательства без изменений. Для проверки приложенных журналов и роликов выполните `OUT=evidence node scripts/verify.mjs`.
+### Публикация
 
-[Отчёт](evidence/report.md) · [Исходное задание](evidence/prompt.md) · [Погоня](evidence/chase.mp4) · [Один](evidence/solo.mp4) · [Вдвоём](evidence/pair.mp4)
+[Game and Pages](https://github.com/gorecode/third-knock/actions/workflows/pages.yml) проверяет PR в `main` и `feature/third-knock`. Проверки ограничивают сборку четырьмя файлами, проверяют относительные пути и встроенные текстуры модели. В CI результат сборки должен совпасть с сохранённым `dist/`.
+
+Загрузка артефакта Pages и развёртывание разрешены только после успешных проверок при обновлении `main`. Для D публикация не запускалась. Для сравнения сохранены [материалы A](evidence/report.md), [B](evidence/v2/report.md) и [C](evidence/v3/). Контрольные суммы предыдущих итераций относятся к их собственным сборкам.
+
+### Повторение в браузере
+
+[Команды для сравнения C и D](evidence/v4/README.md). Для обычного прохождения приведённые ниже команды используют текущую сборку. Проверка verify-v2 читает архив B.
+
+Далее раскрываются события игры. Нужны Linux, Xvfb, Chromium, FFmpeg с libx264 и ffprobe. Оставьте сервер на порту 4173 и откройте второй терминал. Установите Chromium через `npx playwright install chromium` или укажите свой исполняемый файл через `CHROME`.
+
+```sh
+xvfb-run -a -s '-screen 0 1440x900x24' node scripts/check-offline.mjs
+export OUT=.scratch/replay-d TIMEOUT_FACTOR=7 SMALL=1
+for run in water catch solo pair perf; do
+  xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs "$run" || exit 1
+done
+xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode --record
+OUT=.scratch/turn-d PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs survey
+OUT=.scratch/frames-d PROFILE=quality=full STILLS=1 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode
+OUT=.scratch/native-d PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs perf
+OUT=evidence/v2 node scripts/verify-v2.mjs
+```
+
+Последняя команда проверяет приложенную подборку журналов и видео. `BASE` меняет адрес локального сервера. Для записи скрипт захватывает окно X11 и копию выхода Web Audio. Смещение окна подобрано для Chromium под Xvfb. Время подачи ввода зависит от нагрузки. `SMALL=1` уменьшает окно только на подходе к месту измерения или съёмки. В момент съёмки и измерения окно 1280×720. Переменная `TIMEOUT_FACTOR` меняет только предел ожидания сценария.
+
+Скрипт читает телеметрию со страницы `/?trace`, управляет мышью и клавиатурой Playwright и блокирует внешние запросы. В журналах `ms` измеряется от начала навигации, `t` и `event.time` — в игровых секундах от начала попытки. В [отчёте B](evidence/v2/report.md) есть маршрут сравнения и ограничения.
+
+Для контрольного прохода A нужны история с `820499f` и скрипт из B. Чтобы извлечь только файлы игры в новую папку и не переключать ветки, выполните в корне B
+
+```sh
+mkdir -p .scratch
+original=$(mktemp -d .scratch/original.XXXXXX)
+git archive 820499f dist | tar -xf - -C "$original"
+(cd "$original" && sha256sum -c ../../evidence/SHA256SUMS)
+python3 -m http.server 4180 --bind 127.0.0.1 --directory "$original/dist"
+```
+
+В другом терминале, после остановки предыдущей видеозаписи
+
+```sh
+BASE=http://127.0.0.1:4180 OUT=.scratch/replay-a SMALL=1 TIMEOUT_FACTOR=7 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode --record
+```
+
+[Снимок A в Git](https://github.com/gorecode/third-knock/tree/820499f) · [Отчёт A](evidence/report.md) · [Исходное задание](evidence/prompt.md) · [Погоня A](evidence/chase.mp4) · [Один](evidence/solo.mp4) · [Вдвоём](evidence/pair.mp4). Файл `evidence/SHA256SUMS` относится к версии A.

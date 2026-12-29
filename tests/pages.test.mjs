@@ -20,7 +20,7 @@ const publish = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
 
 test('PRs build with read access and publishing is confined to the authorized push', () => {
   assert.deepEqual(workflow.on, {
-    pull_request: { branches: ['main'] },
+    pull_request: { branches: ['main', 'feature/third-knock'] },
     push: { branches: ['main'] },
   })
   assert.deepEqual(workflow.permissions, { contents: 'read' })
@@ -69,10 +69,23 @@ test('Pages accepts a self-contained dist, rejects missing, empty, linked and un
   copyFileSync('index.html', index)
   copyFileSync('node_modules/three/LICENSE', license)
   assert.match(check(cwd).stderr, /Unexpected Pages payload/)
+  const model = join(folder, 'cast.glb')
+  copyFileSync('art/cast.glb', model)
   writeFileSync(bundle, '')
   assert.match(check(cwd).stderr, /Invalid Pages file/)
-  writeFileSync(bundle, 'console.log("ready")')
+  for (const path of ['/cast.glb', 'https://invalid.example/cast.glb', '../cast.glb', './hero.glb']) {
+    writeFileSync(bundle, 'loader.loadAsync("' + path + '")')
+    assert.match(check(cwd).stderr, /project-relative model/)
+  }
+  writeFileSync(bundle, 'loader.loadAsync("./cast.glb")')
   assert.equal(check(cwd).status, 0)
+  writeFileSync(model, 'fake model')
+  assert.match(check(cwd).stderr, /Invalid cast header/)
+  rmSync(model)
+  symlinkSync(resolve('art/cast.glb'), model)
+  assert.match(check(cwd).stderr, /Invalid Pages file/)
+  rmSync(model)
+  copyFileSync('art/cast.glb', model)
   writeFileSync(index, '<script type="module" src="/game.js"></script>')
   assert.match(check(cwd).stderr, /project-relative/)
   writeFileSync(index, '<base href="/"><script type="module" src="./game.js"></script>')

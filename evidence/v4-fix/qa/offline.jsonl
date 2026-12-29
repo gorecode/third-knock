@@ -1,0 +1,3 @@
+{"mode":"no-webgl","urls":["/third-knock/","/third-knock/game.js"],"blocked":0,"pass":true}
+{"mode":"no-model","urls":["/third-knock/","/third-knock/game.js","/third-knock/cast.glb"],"blocked":0,"pass":true}
+{"mode":"ready","urls":["/third-knock/","/third-knock/game.js","/third-knock/cast.glb"],"blocked":0,"pass":true}

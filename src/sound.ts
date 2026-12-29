@@ -56,7 +56,7 @@ export class Sound {
     const t = this.ctx.currentTime
     const volume = g.inside ? 0.08 : 1
     this.motor.gain.setTargetAtTime(
-      g.masked
+      g.motorOn
         ? volume *
             (0.7 + 1.35 / (1 + distance(g.p, sites.pump) * 0.113)) *
             (0.92 + 0.08 * Math.sin(g.time * 14))
@@ -128,6 +128,17 @@ export class Sound {
         hit(84, 39, 0.32, 0.19)
         hit(e.text === 'steel' ? 1570 : 784, 324, g.running ? 0.7 : 0.34, 0.36, 0, true)
         if (e.text === 'splash') hit(280, 1854, g.running ? 0.99 : 0.34, 0.47, 0.03, true)
+        break
+      case 'grip':
+        hit(270, 61, 0.64, 0.59)
+        hit(2100, 455, 1.1, 0.64, 0.022, true)
+        hit(610, 481, 0.12, 0.88, 0.11)
+        break
+      case 'strike':
+        hit(142, 31, 1.94, 0.76)
+        hit(956, 75, 1.58, 0.51, 0, true)
+        hit(302, 1328, 1.28, 0.88, 0.04, true)
+        hit(2325, 870, 0.74, 1.37, 0.11, true)
         break
       case 'shriek':
         hit(680, 87, 1.66, 1.6, 0, true)

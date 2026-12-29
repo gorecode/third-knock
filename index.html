@@ -7,30 +7,45 @@
 <title>Третий стук</title>
 <link rel="icon" href="data:,">
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#020b0f;color:#f0f9f7;font:16px Arial,sans-serif;user-select:none}canvas,#shade,#menu,#hud{position:absolute;inset:0;width:100%;height:100%}#shade{background:radial-gradient(ellipse at 53% 44%,transparent 42%,#02101652 77%,#02070dc4);pointer-events:none}
-#menu{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:8vw;background:linear-gradient(90deg,#021017ec,#061621a1 48%,#01070921);z-index:4}
-#menu[hidden],#hud[hidden],div[hidden]{display:none}
-small,#area,#status,#depth{font: bold 13px monospace;letter-spacing:2px;color:#99e7df}
-h1{font-size:clamp(50px,7vw,118px);line-height:.98;letter-spacing:-.05em;margin:.25em 0;text-transform:uppercase;max-width:65vw;white-space:pre-line}
-#story{color:#d7e9ed;font-size:19px;line-height:1.5;white-space:pre-line;max-width:590px}
-button{color:#132126;border:none;background:#ffc26e;cursor:pointer;font:bold 20px Arial;padding:16px 51px;margin:27px 0 42px;border-radius:2px}button:hover,button:focus{background:#ffde9e}
-footer{color:#abc3ca;font-size:15px;line-height:1.7}
-#hud{pointer-events:none;text-shadow:0 2px 6px #000,0 1px 3px #000}
-#top{position:absolute;top:5%;left:3%;max-width:44%;border-left:3px solid #ffc26e;padding:3px 14px;background:linear-gradient(90deg,#00131bd9,transparent)}
-#task{font-size:17px;font-weight:600;margin-top:6px;line-height:1.3}
-#meter{position:absolute;top:5%;right:3%;width:210px;text-align:right}
-.track{height:5px;background:#10292e;margin:7px 0}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050808;color:#f6eee1;font:16px Arial,sans-serif;user-select:none}
+canvas,#shade,#menu,#hud{position:absolute;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+#shade,#hud{pointer-events:none}
+#menu{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:7.7vw;background:linear-gradient(90deg,#030606f2,#050807bd 33%,#05070610 78%);z-index:4}
+small,#area,#status,#depth{font:bold 12px monospace;letter-spacing:1.75px;color:#d4dfd6}
+small{display:flex;align-items:center;color:#f3bc75;letter-spacing:2.6px}
+small:before{content:'';margin-right:15px;width:40px;height:12px;background:repeating-linear-gradient(110deg,#edaf60 0 6px,transparent 6px 11px)}
+h1{font:900 clamp(52px,7vw,125px)/.93 Arial,sans-serif;letter-spacing:-.043em;margin:.32em 0 .24em;text-transform:uppercase;max-width:65vw;white-space:pre-line;transform-origin:left;transform:scaleX(.82)}
+#story{color:#d5d9d4;font-size:clamp(16px,1.4vw,25px);line-height:1.45;white-space:pre-line;max-width:26em}
+button{color:#181411;border:1px solid #ffc379;background:#eab16b;cursor:pointer;font:bold 19px Arial;padding:15px 38px;margin:27px 0 34px;border-radius:2px;box-shadow:0 6px 24px #0006}
+button:after{content:'↗';font-weight:400;padding-left:34px}
+button:disabled{opacity:.55}
+button:hover,button:focus{background:#ffcf88}
+footer{color:#c1cac7;font-size:14px;line-height:1.8}
+#quality{font-size:14px;color:#e3ba85;position:absolute;bottom:5%;right:5%;text-underline-offset:4px}
+#hud{pointer-events:none;text-shadow:0 1px 5px #000,0 1px 2px #000}
+#top{position:absolute;top:4%;left:3%;max-width:43%;border-left:2px solid #e8ad61;padding:2px 13px;background:linear-gradient(90deg,#080e0fb0,transparent)}
+#task{font-size:15px;font-weight:600;margin-top:4px;line-height:1.3}
+#meter{position:absolute;top:4%;right:3%;width:182px;text-align:right}
+.track{height:3px;background:#10292e;margin:6px 0}
 #bar,#progress{height:100%;background:#90efe0}
-#status{color:#ffcf80;font-size:12px;letter-spacing:1px}
-#radio{position:absolute;width:100%;bottom:4.7%;text-align:center;line-height:1.65}
-#radio span,#warning,#interaction{background:#031115d9;box-decoration-break:clone;padding:5px 13px;border-radius:2px}
-#warning{display:inline-block;font-weight:bold;color:#ffbb83;letter-spacing:1px}
-#message{font-size:18px;color:#ffe4b2}
-#captions{color:#cdfefa;white-space:pre-line;min-height:28px}
-#interaction{position:absolute;top:74%;left:50%;transform:translateX(-50%);font-weight:bold;font-size:18px;padding:12px 17px;border:1px solid #dcb06a91;text-align:center}
-#progress{height:3px;margin-top:6px;background:#ffca66}
-#dot{position:absolute;top:50%;left:50%;height:4px;width:4px;background:white;border-radius:50%;box-shadow:0 0 4px #000}
+#status{color:#eec58d;font-size:11px;letter-spacing:.8px}
+#radio{position:absolute;width:100%;bottom:4%;text-align:center;line-height:1.65}
+#radio span,#warning,#interaction{background:#090f10c9;box-decoration-break:clone;padding:4px 11px;border-radius:2px}
+#warning{display:inline-block;font-weight:bold;color:#ffbe80;font-size:15px}
+#message{font-size:16px;color:#ffe4b2}
+#captions{color:#d5f3eb;white-space:pre-line;min-height:26px}
+#interaction{position:absolute;bottom:6%;right:3%;font-weight:bold;font-size:16px;padding:8px 14px 5px;border-bottom:1px solid #dcb06a91;text-align:center}
+#progress{height:2px;margin-top:4px;background:#ffca66}
+#dot{position:absolute;top:50%;left:50%;height:3px;width:3px;background:#fffc;border-radius:50%;box-shadow:0 0 4px #000}
+.normal #dot,.normal #area{display:none}
+.normal #meter:not(.urgent) .track{opacity:.55}
+.detailed #radio span,.detailed #interaction{font-size:19px;background:#04080aee}
+.detailed #task,.detailed #depth{font-size:17px}
+#hud.detailed #interaction{bottom:19%}
 #controls{position:absolute;bottom:4%;left:3%;font:13px monospace;line-height:1.5;color:#d9ebec}
+@media(max-height:610px){h1{font-size:52px}button{margin:15px 0}#menu{padding:5vw}}
 </style></head>
 <body>
 <canvas></canvas><div id="shade"></div>
@@ -42,8 +57,8 @@ footer{color:#abc3ca;font-size:15px;line-height:1.7}
 <div id="interaction"><span id="use"></span><div id="progress"></div></div>
 </div>
 <div id="menu"><small id="eyebrow">СТАНЦИЯ 03　/　ГЛУБИНА 418 М</small><h1 id="title">Третий<br>стук</h1>
-<div id="story">Шлюз затапливает. Найдите выход на поверхность.</div>
-<button id="play" disabled>Играть</button>
-<footer id="keys">WASD　Движение　　 Мышь　Обзор　　 Shift　Бег<br>E　Действие　　 Esc　Пауза　　 Лучше в наушниках</footer></div>
+<div id="story">За стеной кто-то стучит. Чтобы услышать ответ, придётся заглушить насос.</div>
+<button id="play" disabled>Загрузка…</button>
+<footer id="keys">WASD　Движение　　 Мышь　Обзор　　 Shift　Бег<br>E　Действие　　 Esc　Пауза　　 H　Интерфейс и субтитры<br>Лучше в наушниках</footer><a id="quality"></a></div>
 <script type="module" src="./game.js"></script>
 </body></html>

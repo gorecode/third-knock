@@ -209,6 +209,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     ready = 0,
     yaw = 0,
     pivot = 0,
+    momentum = 0,
     torsion = 0,
     lag = 0,
     velocity = 0
@@ -231,7 +232,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       p = g.p
     if (reset || root.position.distanceToSquared(new V(p.x, terrain(p.x, p.z), p.z)) > 4) {
       yaw = g.yaw
-      stride = run = drag = crouch = ready = lag = velocity = torsion = pivot = 0
+      stride = run = drag = crouch = ready = lag = velocity = torsion = pivot = momentum = 0
       for (const a of h.sides) a.planted = false
     }
     stride = mix(stride, Number(g.walking), 1 - Math.exp(-11 * dt))
@@ -250,8 +251,14 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     const angleToTravel = angle(g.heading - g.yaw)
     const offset = 0.255 * sin(angleToTravel) * stride
     root.position.set(p.x, terrain(p.x, p.z), p.z)
-    // The turn travels from helmet to pack to hips while the player keeps aiming.
-    pivot = clamp(pivot * Math.exp(-dt * 5.55) + delta * run * 0.56, -0.39, 0.39)
+    // The player often releases sprint just before turning. The pack still carries momentum.
+    momentum = Math.max(run, momentum - dt * 1.14)
+    const brake = momentum - run
+    const twist = delta * (0.56 * run + 1.23 * brake)
+    const resistance = 0.39 + 0.55 * curve(0.13, 0.42, brake)
+    const carry = pivot * Math.exp(-dt * (5.55 - 3.8 * brake))
+    const limit = Math.max(resistance, Math.abs(carry))
+    pivot = clamp(carry + twist, -limit, limit)
     root.rotation.y = -yaw - offset + pivot
     const consoleSite = g.near({ x: 27, z: 27 }, 4)
     const target = local(root, pumpGrip(g, consoleSite ? 'console' : 'switch'))

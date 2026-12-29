@@ -682,3 +682,34 @@ test('during a fast escape turn the hips trail the helmet and recover without ch
   assert.ok(Math.abs(hips.rotation.y + g.yaw) < 0.002)
   assert.ok(Math.abs(g.yaw - 1.905) < 0.00001)
 })
+
+test('after releasing reverse sprint the loaded hip still resists the recorded turn', () => {
+  const { g, node, draw } = stage()
+  const hips = node('Diver')
+  g.p = point(17.8, 22.4)
+  g.mode = 'chase'
+  g.yaw = 1.21
+  g.heading = g.yaw + Math.PI
+  g.running = g.walking = true
+  for (let i = 0; i < 80; i++) draw()
+  g.running = g.walking = false
+  const offsets = [30, 65, 136, 183, 233, 268, 317, 358, 416]
+  let previous = 0
+  for (const ms of offsets) {
+    g.look(ms === 30 || ms === 233 ? -90 : -91, 0)
+    const dt = (ms - previous) / 1000
+    g.time += dt
+    draw(dt)
+    previous = ms
+  }
+  const lag = () => Math.abs(hips.rotation.y + g.yaw)
+  assert.ok(lag() > 0.68 && lag() < 1.06, `hip lag ${lag()}`)
+  const tank = node('DBody')
+  assert.ok(tank.rotation.z < -0.21)
+  g.heading = g.yaw
+  g.running = g.walking = true
+  for (let i = 0; i < 6; i++) draw()
+  assert.ok(lag() > 0.32, 'lost the turn on the first forward step')
+  for (let i = 0; i < 65; i++) draw()
+  assert.ok(lag() < 0.004)
+})

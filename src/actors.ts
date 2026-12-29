@@ -13,7 +13,7 @@ import {
   terrain,
   type Game,
 } from './game.ts'
-import { pumpGrip } from './lever.ts'
+import { pumpGrip, pumpTilt } from './lever.ts'
 import type { Part } from './cast.ts'
 
 type Impact = (x: number, z: number, strength: number, elapsed?: number) => void
@@ -138,6 +138,41 @@ function human(scene: T.Scene, part: Part, id: string) {
 type Human = ReturnType<typeof human>
 type Limb = Human['sides'][number]
 const gripPoint = new V(-0.036, -0.138, -0.008)
+function glove(hand: T.Mesh) {
+  const rest = hand.geometry.getAttribute('position')
+  if (!rest) return () => {}
+  hand.geometry = hand.geometry.clone()
+  const pose = hand.geometry.getAttribute('position')
+  const center = new V(),
+    axis = new V(),
+    localRotation = new Q(),
+    v = new V()
+  let previous = 0
+  return (reach: number, target = hand.position, grip = hand.quaternion) => {
+    if (!reach && !previous) return
+    previous = reach
+    // Open the thumb first. Fit to the real bar in wrist space, even before
+    // the palm is seated or when the elbow is at its reach limit.
+    const open = curve(0.08, 0.64, reach) * (1 - curve(0.91, 1, reach))
+    localRotation.copy(hand.quaternion).invert()
+    center.subVectors(target, hand.position).applyQuaternion(localRotation)
+    axis.set(0, 0, 1).applyQuaternion(grip).applyQuaternion(localRotation)
+    for (let i = 0; i < rest.count; i++) {
+      v.fromBufferAttribute(rest, i)
+      const flex = curve(-0.102, -0.184, v.y)
+      v.x += open * (v.x < -0.046 ? -0.023 : 0.05 * flex)
+      v.y -= 0.01 * open * flex
+      if (reach) {
+        v.sub(center)
+        const along = clamp(v.dot(axis), -0.112, 0.112)
+        v.addScaledVector(axis, -along).clampLength(0.035, Infinity).addScaledVector(axis, along).add(center)
+      }
+      pose.setXYZ(i, v.x, v.y, v.z)
+    }
+    pose.needsUpdate = true
+  }
+}
+
 function armAt(h: Human, limb: Limb, wrist: V, front: number) {
   const shoulder = parent(h.body, new V(h.shoulder * limb.s, 0.48, 0))
   wrist.sub(shoulder).clampLength(0, 0.674).add(shoulder)
@@ -166,12 +201,14 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
   const h = human(scene, part, 'D'),
     { root, body, head } = h
   const breathingHose = hose(body, head)
+  const fingers = glove(h.sides[1].hand)
   let stride = 0,
     run = 0,
     drag = 0,
     crouch = 0,
     ready = 0,
     yaw = 0,
+    pivot = 0,
     torsion = 0,
     lag = 0,
     velocity = 0
@@ -179,6 +216,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     const seated = g.phase === 'ascent' || g.phase === 'end'
     root.visible = seated || !g.inside
     if (!root.visible) return
+    if (seated) fingers(0)
     if (seated) {
       root.position.set(-2.7, 0, -9.17)
       root.rotation.y = PI
@@ -193,7 +231,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
       p = g.p
     if (reset || root.position.distanceToSquared(new V(p.x, terrain(p.x, p.z), p.z)) > 4) {
       yaw = g.yaw
-      stride = run = drag = crouch = ready = lag = velocity = torsion = 0
+      stride = run = drag = crouch = ready = lag = velocity = torsion = pivot = 0
       for (const a of h.sides) a.planted = false
     }
     stride = mix(stride, Number(g.walking), 1 - Math.exp(-11 * dt))
@@ -212,17 +250,25 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     const angleToTravel = angle(g.heading - g.yaw)
     const offset = 0.255 * sin(angleToTravel) * stride
     root.position.set(p.x, terrain(p.x, p.z), p.z)
-    root.rotation.y = -yaw - offset
-    const target = local(root, pumpGrip(g, g.near({ x: 27, z: 27 }, 4) ? 'console' : 'switch'))
+    // The turn travels from helmet to pack to hips while the player keeps aiming.
+    pivot = clamp(pivot * Math.exp(-dt * 5.55) + delta * run * 0.56, -0.39, 0.39)
+    root.rotation.y = -yaw - offset + pivot
+    const consoleSite = g.near({ x: 27, z: 27 }, 4)
+    const target = local(root, pumpGrip(g, consoleSite ? 'console' : 'switch'))
     const age = t - g.pumpToggleTime
-    const near =
-      curve(1.47, 1.26, Math.hypot(target.x, target.z)) *
-      curve(-0.3, 0.15, target.x) *
-      curve(0.92, 0.26, target.z)
-    const idle = g.power && g.primed && !g.walking && age > 2 && g.pump
-    const prepare = age <= 0.26 ? ready : idle ? near : 0
+    const radius = Math.hypot(target.x, target.z)
+    const near = curve(1.95, 1.64, radius) * curve(-0.88, -0.33, target.x) * curve(1.23, 0.62, target.z)
+    const idle = g.power && g.primed && !g.walking && age > 2
+    const standby = g.pump ? 1 : 0.25 * curve(1.02, 1.45, radius)
+    const prepare = age <= 0.26 ? ready : idle ? near * standby : 0
     ready = mix(ready, prepare, 1 - Math.exp(-dt * 5))
-    const reach = near * (1 - curve(0.73, 1.53, age)) * curve(0, 0.26, age)
+    const reach = near * (1 - curve(0.747, 1.53, age)) * curve(0, 0.255, age)
+    const grip = new Q()
+      .setFromAxisAngle(up, (consoleSite ? 0.41 - PI / 2 : 0) - root.rotation.y)
+      .multiply(new Q().setFromAxisAngle(new V(0, 0, 1), 1.05 - 0.37 * pumpTilt(g)))
+    const grasp = target.clone().sub(gripPoint.clone().applyQuaternion(grip))
+    const anticipate = curve(0, 1, ready) * (1 - reach)
+    const extend = reach + 0.62 * anticipate
     const valve = g.action === 'valve' ? curve(0, 0.28, g.hold) : 0
     const cir = g.pressure * PI * 6
     const breathe = sin(t * 2.35)
@@ -231,7 +277,7 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     crouch = mix(crouch, Number(g.mode === 'chase'), 1 - Math.exp(-dt * 5.8))
     const lower = crouch * (1 - run) * (1 - reach) * (1 - valve)
     body.position.set(
-      0.037 * sway + 0.166 * reach + valve * (0.106 + 0.15 * sin(cir)) - 0.038 * turn,
+      0.037 * sway + 0.166 * reach + valve * (0.106 + 0.15 * sin(cir)) - 0.038 * turn - 0.096 * pivot,
       0.906 -
         0.056 * lower +
         0.008 * breathe -
@@ -245,15 +291,30 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
     body.rotation.set(
       -0.117 - 0.138 * lower - 0.19 * run - 0.062 * drag - 0.095 * valve,
       -0.133 + 0.082 * cos(phase - 0.31) * stride - 0.174 * reach + turn + 0.17 * valve,
-      -0.016 - 0.086 * lower - 0.044 * sway - 0.27 * reach - 0.155 * valve + 0.072 * high + 0.114 * turn,
+      -0.016 -
+        0.086 * lower -
+        0.044 * sway -
+        0.27 * reach -
+        0.155 * valve +
+        0.072 * high +
+        0.114 * turn +
+        0.21 * pivot,
     )
+    const shift = new V()
+    if (extend > 0) {
+      const shoulder = parent(body, new V(h.shoulder, 0.48, 0))
+      shift.subVectors(grasp, shoulder)
+      const length = shift.length()
+      shift.multiplyScalar(extend * clamp(1 - 0.628 / length))
+      body.position.add(shift)
+    }
     head.rotation.set(
       0.058 + 0.103 * lower + g.pitch * 0.51 - 0.023 * breathe,
-      0.04 + 0.53 * offset - 0.29 * reach - 0.81 * turn,
+      0.04 + 0.53 * offset - 0.29 * reach - 0.81 * turn - 0.63 * pivot,
       0.035 * sway + 0.085 * reach - 0.082 * turn,
     )
     breathingHose(lag + 0.157 * sway, 0.018 * breathe + 0.029 * stride * cos(phase * 2 - 0.21) + 0.026 * lag)
-    const direction = angleToTravel - offset
+    const direction = angleToTravel - offset + pivot
     for (const a of h.sides) {
       const s = a.s,
         f = (g.stride + (s < 0 ? 1 : 0)) % 2
@@ -266,8 +327,14 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
         0.135,
         -cos(direction) * reachLength + s * 0.045 * (1 - stride),
       )
+      if (s > 0 && !g.walking && extend > 0) {
+        const step = curve(0.17, 0.64, shift.length())
+        ankle.x += shift.x * 0.87 * step
+        ankle.z += shift.z * 0.87 * step
+        ankle.y += 0.12 * sin(step * PI)
+      }
       const toe = parent(root, ankle.clone())
-      toe.y = terrain(toe.x, toe.z) + 0.135
+      toe.y = terrain(toe.x, toe.z) + ankle.y
       if (f <= 1 && g.walking) {
         if (!a.planted || toe.distanceToSquared(a.anchor) > 0.152) {
           a.anchor.copy(toe)
@@ -298,22 +365,21 @@ function diver(scene: T.Scene, part: Part, impact: Impact) {
         wrist.z -= 0.234 * ready
         a.hand.rotation.x += 0.38 * ready
       }
-      if (s > 0 && (ready > 0.001 || reach > 0 || valve > 0)) {
-        const turningValve = valve > 0
-        const rotation = turningValve
-          ? new Q().setFromAxisAngle(new V(1, 0, 0), 1.28)
-          : new Q()
-              .setFromAxisAngle(up, (p.z > 39 ? 0 : 0.41 - PI / 2) - root.rotation.y)
-              .multiply(new Q().setFromAxisAngle(new V(0, 0, 1), 1.05))
-        const aim = turningValve
-          ? local(root, new V(32 + 0.51 * sin(cir), 1.33 + 0.51 * cos(cir), -2.94))
-          : target
-        aim.sub(gripPoint.clone().applyQuaternion(rotation))
-        const weight = Math.max(reach + (1 - reach) * 0.562 * curve(0, 1, ready), valve)
-        wrist.lerp(aim, weight)
-        a.hand.quaternion.slerp(rotation, weight)
+      if (s > 0 && valve > 0) {
+        const rotation = new Q().setFromAxisAngle(new V(1, 0, 0), 1.28)
+        const aim = local(root, new V(32 + 0.51 * sin(cir), 1.33 + 0.51 * cos(cir), -2.94))
+        wrist.lerp(aim.sub(gripPoint.clone().applyQuaternion(rotation)), valve)
+        a.hand.quaternion.slerp(rotation, valve)
+      } else if (s > 0 && extend > 0) {
+        wrist.lerp(grasp, extend)
+        const arc = sin(PI * extend)
+        wrist.y += 0.132 * arc
+        wrist.x -= 0.057 * arc
+        wrist.addScaledVector(new V(1, 0, 0).applyQuaternion(grip), 0.139 * arc * extend ** 5)
+        a.hand.quaternion.slerp(grip, curve(0, 0.92, extend))
       }
       armAt(h, a, wrist, -1)
+      if (s > 0) fingers(extend, target, grip)
     }
   }
 }
@@ -369,6 +435,8 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     }
   })
   let yaw = 0,
+    turning = 0,
+    pivot = 0,
     previous = 0,
     pace = 0,
     gait = 0
@@ -386,17 +454,23 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const lock = t > 0 ? 1 - curve(releaseTime - 0.35, releaseTime, t) : approach
     const jumped = reset || distance(b, root.position) > 2.0
     if (jumped) {
-      previous = pace = 0
+      previous = pace = turning = pivot = 0
       yaw = facing
       gait = g.gait
       for (const a of legs) a.pending = a.planted = a.grounded = false
     }
     const speed = clamp((g.gait - gait) / Math.max(dt, 0.001) / 1.86)
     gait = g.gait
-    pace = mix(pace, speed, 1 - Math.exp(-dt * 7))
-    if (Math.hypot(q.x - b.x, q.z - b.z) > 0.1)
-      yaw += clamp(angle(facing - yaw) * (1 - Math.exp(-dt * 6)), -dt * 3.1, dt * 3.1)
+    const delta = Math.hypot(q.x - b.x, q.z - b.z) > 0.1 ? angle(facing - yaw) : 0
+    const limit = 2.35 + speed * 0.75
+    const desired = clamp(delta * 6.4, -limit, limit)
+    turning += clamp(desired - turning, -dt * 22, dt * 22)
+    turning *= 1 - lock
+    yaw += turning * dt
     yaw += angle(-PI / 2 - yaw) * lock
+    const twistStep = Math.abs(turning) * (1 - speed)
+    pivot += twistStep * dt * 1.32
+    pace = mix(pace, Math.max(speed, twistStep / limit), 1 - Math.exp(-dt * 7))
     root.position.set(b.x, terrain(b.x, b.z), b.z)
     root.rotation.y = yaw
     const windup = curve(0.24, 0.81, t) * (1 - curve(0.84, strikeTime, t))
@@ -406,20 +480,33 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
     const load =
       curve(strikeTime - 0.073, strikeTime + 0.32, t) * (1 - curve(strikeTime + 0.39, releaseTime - 0.04, t))
     const recoil = t > strikeTime ? sin((t - strikeTime) * 18) * Math.exp(-5 * (t - strikeTime)) : 0
-    const beat = (gait * PI) / stepLength
+    const beat = ((gait + pivot) * PI) / stepLength
     const moving = pace * (1 - lock)
+    const bank = (turning * (1 - lock)) / 3.1
+    const drop = clamp((t - 0.806) / (strikeTime - 0.806))
+    const fall = drop * drop * (1 - curve(1.51, 2.15, t))
     const surface = level(b.x, b.z, g.cycle) - root.position.y
     const height = g.power ? 1.52 + clamp(surface) * 0.31 : 0.555
     body.position.set(
-      -0.241 * sin(beat - 0.18) * moving + 0.235 * lock + 0.089 * windup - 0.05 * slam - 0.353 * load,
+      -0.241 * sin(beat - 0.18) * moving +
+        0.235 * lock +
+        0.147 * windup -
+        0.05 * slam +
+        0.129 * bank -
+        0.353 * load,
       mix(height, 2.027, lock) -
         0.162 * cos(beat * 2 - 0.65) * moving +
         (0.034 - 0.024 * lock) * sin(g.time * 3.1) +
-        0.188 * windup -
+        0.245 * windup -
         0.043 * slam -
         0.178 * load -
-        0.035 * recoil,
-      0.07 - 0.178 * sin(beat * 2 - 0.18) * moving + 0.24 * surge - 0.15 * windup + 0.151 * load,
+        0.079 * recoil,
+      0.07 -
+        0.178 * sin(beat * 2 - 0.18) * moving +
+        0.29 * surge -
+        0.235 * windup +
+        0.151 * load -
+        0.09 * recoil,
     )
     body.rotation.set(
       0.122 +
@@ -428,8 +515,18 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
         0.036 * slam -
         0.087 * load -
         0.031 * recoil,
-      0.093 * sin(beat + 0.31) * moving + 0.074 * lock + 0.08 * windup - 0.027 * slam - 0.055 * load,
-      0.171 * sin(beat - 0.52) * moving - 0.141 * windup + 0.046 * slam + 0.234 * load + 0.037 * recoil,
+      0.093 * sin(beat + 0.31) * moving +
+        0.176 * bank +
+        0.074 * lock +
+        0.08 * windup -
+        0.027 * slam -
+        0.055 * load,
+      0.171 * sin(beat - 0.52) * moving -
+        0.188 * bank -
+        0.189 * windup +
+        0.046 * slam +
+        0.234 * load +
+        0.075 * recoil,
     )
     const waterAtStrike = level(strike.x, strike.z, g.cycle)
     if (previous < strikeTime && t >= strikeTime) impact(strike.x, strike.z, 1.8, t - strikeTime)
@@ -442,9 +539,9 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
       const swing = curve(1.075, 1.92, phase)
       const rise = curve(1, 1.43, phase) * (1 - curve(1.55, 2, phase)) * pace
       const hip = parent(body, new V(0.436 * s, -0.072 + 0.111 * k, 0.552 * k))
-      const planting = phase < 1 && pace > 0.03 && lock < 0.01
+      const planting = phase < 1 && (pace > 0.03 || a.planted) && lock < 0.01
       const lead = (phase < 1 ? 0.5 - phase : a.grounded ? 2.5 - phase : swing - 0.5) * stepLength * pace
-      const { foot, hooks } = foothold(root, s, k, lead, k === 1 && g.power && lock < 0.01)
+      const { foot, hooks } = foothold(root, s, k, lead, k === 1 && g.power && lock < 0.01 && speed > 0.1)
       let twist = s * (hooks ? 1.39 : 0.25 + k * 0.11)
       if (planting) {
         if (!a.planted) {
@@ -479,22 +576,24 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
       )
       let hooked = false
       if (lock > 0) {
+        const letGo = 1 - curve(1.63 + 0.09 * s, 2.15 + 0.09 * s, t)
         if (k === 1) {
+          const catchWeight = t > 0 ? letGo : lock
           hooked = true
-          foot.lerp(new V(arch.x - 0.297, 3.12, arch.z + s * 2.18), lock)
-          twist = mix(twist, s * PI * 0.5, lock)
+          foot.lerp(new V(arch.x - 0.297, 3.12, arch.z + s * 2.18), catchWeight)
+          twist = mix(twist, s * PI * 0.5, catchWeight)
           knee.lerp(
             new V(s * 1.656 - 0.09 * load, 2.48 + 0.07 * windup - 0.072 * slam + s * 0.103 * load, 0.19),
-            lock,
+            catchWeight,
           )
         } else if (k === 0 && s < 0) {
           foot.lerp(
             new V(
               strike.x + 0.71 - 0.71 * surge + 0.53 * windup,
               waterAtStrike +
-                0.35 * (1 - surge) +
-                0.84 * windup -
-                0.13 * curve(strikeTime, strikeTime + 0.084, t),
+                0.35 * (1 - fall) +
+                0.94 * curve(0.27, 0.806, t) * (1 - drop * drop) -
+                0.169 * (1 - Math.exp(-Math.max(0, t - strikeTime) * 38)) * fall,
               strike.z - 0.34 * (1 - surge),
             ),
             lock,
@@ -510,21 +609,23 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
           twist = mix(twist, -0.13, lock)
         } else {
           const rear = k < 0
+          const support = t > 0 && rear ? letGo : lock
           foot.lerp(
             new V(
               arch.x + (rear ? 1.32 : -0.76),
               Math.max(0.06, surface - 0.33),
               arch.z + s * (rear ? 1.14 : 1.67),
             ),
-            lock,
+            support,
           )
+          foot.y += 0.37 * sin(PI * support)
           knee.lerp(
             new V(
               s * (rear ? 1.42 : 1.55),
               (rear ? 1.93 : 1.486) + 0.053 * windup - 0.05 * slam,
               rear ? -0.935 : 0.339,
             ),
-            lock,
+            support,
           )
         }
       }
@@ -559,7 +660,11 @@ function predator(scene: T.Scene, part: Part, impact: Impact) {
       const ankle = knee.clone().lerp(wrist, 0.536)
       ankle.x += s * (0.139 + 0.246 * rise * (1 - lock))
       ankle.z -= 0.18 + 0.29 * rise * (1 - lock)
-      if (hooked) ankle.lerp(new V(s * 1.806, 3.008, 0.141), lock)
+      if (hooked)
+        ankle.lerp(
+          new V(s * 1.806, 3.008, 0.141),
+          t > 0 ? 1 - curve(1.63 + 0.09 * s, 2.15 + 0.09 * s, t) : lock,
+        )
       span(a.arm, hip, knee)
       span(a.fore, knee, ankle)
       span(a.shin, ankle, wrist)

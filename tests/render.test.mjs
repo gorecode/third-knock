@@ -332,3 +332,94 @@ test('only a heavy strike throws up a sheet from its entry point, it follows the
     assert.equal(sheet.visible, false)
   }
 })
+
+test('the impact refreshes its reflection and survives overlapping steps without leaking into a retry', () => {
+  for (const eco of [true, false]) {
+    const { frame, scene, g, camera, mirrors, tile } = setup(eco)
+    const sheet = scene.getObjectByName('SplashCrown')
+    g.time = 10
+    frame(g, camera)
+    g.time += 1 / 60
+    frame.impact(31.3, 24.34, 1.8, 0.01)
+    frame(g, camera)
+    assert.equal(mirrors.length, 2)
+    for (let i = 0; i < 8; i++) frame.impact(26 + i * 0.2, 25, 1.15)
+    g.time += 0.1
+    frame(g, camera)
+    assert.ok(sheet.visible)
+    const wake = tile.material.uniforms.wake.value
+    assert.ok(wake.some((v) => v.w === 1.8 && Math.abs(g.time - v.z - 0.11) < 1e-6))
+    g.time += 2.25
+    for (let i = 0; i < 8; i++) frame.impact(26 + i * 0.2, 25, 0.45)
+    frame(g, camera)
+    assert.ok(!wake.some((v) => v.w === 1.8))
+    g.time = 0
+    frame(g, camera)
+    assert.ok(!wake.some((v) => v.w > 0))
+  }
+})
+
+test('the moving hand catches the work light during the pull, then the lens settles', () => {
+  for (const eco of [true, false]) {
+    const { lights, scene, g, camera } = setup(eco)
+    g.use('pump')
+    const lens = scene.getObjectByName('harness')
+    const at = (age) => {
+      g.time = g.pumpToggleTime + age
+      lights(g, camera)
+      return lens.position.clone()
+    }
+    const start = at(0)
+    assert.ok(at(0.32).distanceTo(start) > 0.35)
+    assert.ok(start.y - at(0.32).y > 0.18)
+    assert.ok(at(0.66).distanceTo(start) > 0.12)
+    assert.ok(at(1.65).distanceTo(start) < 1e-6)
+    g.p.x = 16
+    assert.ok(at(0).distanceTo(at(0.32)) < 1e-6)
+  }
+})
+
+test('only distant chitin can bypass the camera fade, including when a limb stretches close', () => {
+  const { scene, camera, lights, g } = setup(true)
+  const source = new T.MeshStandardMaterial({ vertexColors: true })
+  source.defines.CHITIN = 1
+  const mesh = new T.Mesh(new T.BoxGeometry(1, 1, 1), source)
+  mesh.name = 'HookL0'
+  scene.add(mesh)
+  mesh.position.copy(camera.position)
+  mesh.position.x += 4
+  lights(g, camera)
+  const solid = mesh.material
+  assert.equal(solid.defines.SOLID, 1)
+  mesh.position.x -= 3
+  lights(g, camera)
+  assert.equal(mesh.material.defines.SOLID, undefined)
+  assert.equal(mesh.material.uniforms, solid.uniforms)
+  mesh.position.x += 3
+  mesh.scale.setScalar(4)
+  lights(g, camera)
+  assert.equal(mesh.material.defines.SOLID, undefined)
+  mesh.scale.setScalar(1)
+  lights(g, camera)
+  assert.equal(mesh.material, solid)
+})
+
+test('the amber turn light stays over the return rail with the machine off and on', () => {
+  for (const eco of [true, false]) {
+    const { g, camera, scene, lights } = setup(eco)
+    g.p = { x: 20, z: 22 }
+    for (const on of [false, true]) {
+      g.pump = on
+      lights(g, camera)
+      const fixture = scene.children.find(
+        (o) => o.isPointLight && o.position.distanceTo(new T.Vector3(19.87, 3.03, 20.98)) < 0.24,
+      )
+      assert.ok(fixture?.intensity > 12)
+      assert.ok(fixture.color.r > fixture.color.b * 2 && fixture.distance > 5)
+    }
+    g.power = false
+    g.time = 3
+    lights(g, camera)
+    assert.ok(scene.children.filter((o) => o.isPointLight).every((o) => o.intensity < 2))
+  }
+})

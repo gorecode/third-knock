@@ -60,7 +60,7 @@ const cast = await loadCast().catch((error) => {
   el('story').textContent = 'Не удалось загрузить модель. Проверьте cast.glb и обновите страницу.'
   throw error
 })
-const world = station(scene)
+const world = station(scene, software)
 const lightScene = lighting(scene, renderer, software)
 const seaFrame = sea(scene, renderer, software)
 const animate = actors(scene, cast, seaFrame.impact)
@@ -76,7 +76,7 @@ function draw(dt: number) {
     t = g.time
   const anchor = shoulderView(g, camera)
   renderer.info.reset()
-  world(g)
+  world(g, camera)
   animate(g, dt)
   camera.getWorldDirection(u.focus.value)
   u.diver.value.copy(anchor)

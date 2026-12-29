@@ -202,9 +202,15 @@ function makeSwitch(fixed: T.Group, moving: T.Group, site: PumpSite) {
   const arm = group(parts)
   arm.position.copy(hinge)
   tube(arm, 0, 0, 0, 0.064, 0.1, paint).rotation.z = half
-  casing(arm, 0, 0, armLength * 0.5, 0.065, 0.044, armLength, scarlet, 0.009)
-  tube(arm, 0, 0, armLength, 0.042, 0.216, scarlet).rotation.z = half
-  for (const s of sides) ball(arm, s * 0.109, 0, armLength, 0.017, 0.041, 0.041, scarlet)
+  // Split the stem below the fist so the fingers can wrap under the bar.
+  const split = armLength - 0.18
+  casing(arm, 0, 0, split * 0.5, 0.065, 0.044, split, scarlet, 0.009)
+  casing(arm, 0, 0, split, 0.31, 0.044, 0.032, gunmetal, 0.007)
+  tube(arm, 0, 0, armLength, 0.042, 0.28, scarlet).rotation.z = half
+  for (const s of sides) {
+    casing(arm, s * 0.14, 0, split + 0.09, 0.03, 0.038, 0.18, gunmetal, 0.006)
+    ball(arm, s * 0.14, 0, armLength, 0.017, 0.041, 0.041, scarlet)
+  }
   batch(arm)
   return (g: Game) => {
     arm.rotation.x = pumpTilt(g)

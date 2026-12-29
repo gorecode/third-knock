@@ -1,17 +1,18 @@
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Group, Mesh, Scene, Vector3 as V } from 'three'
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Scene, Vector3 as V } from 'three'
 import { actors } from '../src/actors.ts'
 import { castNames, parts } from '../src/cast.ts'
 import { Game, arch, point, strikeTime, level } from '../src/game.ts'
-import { pumpGrip } from '../src/lever.ts'
+import { pumpGrip, pumpBase, pumpTilt } from '../src/lever.ts'
 
-function stage() {
+function stage(glove) {
   const rig = new Group(),
     scene = new Scene(),
     hits = []
   for (const name of castNames) {
-    const bone = new Mesh()
+    const bone = new Mesh(name === 'DHandR' ? glove : undefined)
     bone.name = name
     rig.add(bone)
   }
@@ -471,4 +472,213 @@ test('on impact, the planted front shoulder settles past its initial height and 
     load = height(strikeTime + 0.28),
     up = height(strikeTime + 0.89)
   assert.ok(impact - load > 0.126 && up - load > 0.14, JSON.stringify({ impact, load, up }))
+})
+
+test('both lever throws stay inside the glove over lateral approaches and from the side', () => {
+  for (const [x, z, yaw, site] of [
+    [26.12, 25.9, 1.12, 'console'],
+    [26.28, 25.85, 1.68, 'console'],
+    [26.28, 25.87, 2.12, 'console'],
+    [26.65, 25.43, 2.94, 'console'],
+    [2.5, 47, 1.57, 'switch'],
+  ]) {
+    const { g, draw, world, node } = stage()
+    g.p = point(x, z)
+    g.yaw = yaw
+    for (let round = 0; round < 2; round++) {
+      for (let i = 0; i < 80; i++) {
+        g.time += 1 / 60
+        draw()
+      }
+      const palm = () => world('DHandR', new V(-0.036, -0.138, -0.008))
+      let last = palm()
+      g.use('pump')
+      for (let i = 1; i <= 105; i++) {
+        g.time += 1 / 60
+        draw()
+        const distance = palm().distanceTo(pumpGrip(g, site))
+        const speed = palm().distanceTo(last)
+        assert.ok(speed < 0.145, `jump ${speed} at ${i} on ${x}`)
+        if (i >= 16 && i <= 40) {
+          assert.ok(distance < 0.002, `gap ${distance} at ${i} on ${x}`)
+          assert.ok(node('DArmR').scale.y < 0.35)
+        }
+        if (i === 105) assert.ok(distance > 0.32)
+        last = palm()
+      }
+      assert.deepEqual(g.p, point(x, z))
+    }
+  }
+})
+
+test('fingers open, seat around the bar, and return to rest without deforming the shared mesh', () => {
+  const shape = new BufferGeometry()
+  const rest = new Float32BufferAttribute([-0.02, -0.18, 0, -0.02, -0.115, 0, -0.039, -0.145, -0.053], 3)
+  shape.setAttribute('position', rest)
+  const { g, node, draw } = stage(shape)
+  g.p = point(26.29, 25.92)
+  g.yaw = 1.15
+  const fingers = () => node('DHandR').geometry.getAttribute('position')
+  g.use('pump')
+  g.time += 0.16
+  draw()
+  assert.ok(fingers().getX(0) > rest.getX(0) + 0.017)
+  g.time += 0.21
+  draw()
+  const held = fingers()
+  for (const i of [1, 2]) {
+    const radius = Math.hypot(held.getX(i) + 0.036, held.getY(i) + 0.138)
+    assert.ok(radius >= 0.0336 && radius < 0.038)
+  }
+  g.time += 1.55
+  draw()
+  assert.deepEqual(fingers().array, rest.array)
+  assert.equal(rest.getX(0), Math.fround(-0.02))
+})
+
+test('a stopped hunter turns by stepping around planted feet and brakes before reversing', () => {
+  const { g, node, draw, world } = stage()
+  g.p = point(16, 11)
+  g.beast = point(16, 23)
+  g.waypoint = point(16, 15)
+  const ids = ['HookL0', 'HookL1', 'HookL2', 'HookR0', 'HookR1', 'HookR2']
+  const tips = () => ids.map((name) => world(name, new V(0, -0.254, 0.328)))
+  const turn = () => node('Hunter').rotation.y
+  draw()
+  let prev = tips(),
+    yaw = turn(),
+    rate = 0,
+    lifted = 0
+  for (let i = 0; i < 115; i++) {
+    g.waypoint = point(i < 34 ? 19 : 13, 23)
+    g.time += 1 / 60
+    draw()
+    const delta = turn() - yaw
+    assert.ok(Math.abs(delta - rate) < 0.009, `angular jump at ${i}`)
+    const now = tips()
+    const fixed = now.filter((p, k) => p.y < 0.001 && p.distanceTo(prev[k]) < 0.001)
+    if (i > 10 && Math.abs(delta) > 0.025) {
+      assert.ok(fixed.length >= 2, `support at ${i}: ${fixed.length}`)
+      if (now.some((p) => p.y > 0.13)) lifted++
+    }
+    prev = now
+    yaw = turn()
+    rate = delta
+  }
+  assert.ok(lifted > 20)
+  assert.ok(Math.sin(yaw) < -0.95)
+})
+
+test('striking paw accelerates into the surface, then stops with a delayed shoulder recoil', () => {
+  const { g, draw, world, hits } = stage()
+  g.p = point(26, 26)
+  g.beast = { ...arch }
+  g.cycle = 0.6
+  const samples = []
+  for (let i = -36; i <= 30; i++) {
+    g.brace = strikeTime + i / 60
+    g.time = g.brace
+    draw()
+    samples.push(world('HookL1', new V(0, -0.254, 0.328)))
+  }
+  const impact = samples[36]
+  assert.equal(hits.filter((e) => e[2] === 1.8).length, 1)
+  assert.ok(samples[35].y - impact.y > 0.078)
+  assert.ok(samples[35].y - impact.y > samples[27].y - samples[28].y)
+  assert.ok(samples[12].y > impact.y + 0.99)
+  assert.ok(samples[40].y < impact.y - 0.1)
+  assert.ok(Math.abs(samples[50].x - impact.x) < 0.001)
+})
+
+test('after silencing the pump the diver clears the line of sight to the striking claw', () => {
+  const { g, draw, world } = stage()
+  g.p = point(26.12, 25.65)
+  g.mode = 'chase'
+  g.yaw = 1.09
+  g.use('pump')
+  for (let i = 0; i < 80; i++) {
+    g.time += 1 / 20
+    draw(0.05)
+  }
+  const wrist = world('DHandR')
+  assert.ok(wrist.y < 1.04, 'resting arm covers the splash')
+  assert.ok(Math.hypot(wrist.x - g.p.x, wrist.z - g.p.z) < 0.64)
+  g.p.z = 25.86
+  g.use('pump')
+  for (let i = 0; i < 43; i++) {
+    g.time += 1 / 60
+    draw()
+    if (i > 15)
+      assert.ok(world('DHandR', new V(-0.036, -0.138, -0.008)).distanceTo(pumpGrip(g, 'console')) < 0.002)
+  }
+})
+
+test('the exported glove clears the metal on the way in, during both throws and on release', () => {
+  const file = readFileSync('art/cast.glb')
+  const length = file.readUInt32LE(12)
+  const glb = JSON.parse(file.toString('utf8', 20, 20 + length))
+  const primitive = glb.meshes.find((m) => m.name === 'DHandR').primitives[0]
+  const pos = glb.accessors[primitive.attributes.POSITION]
+  const view = glb.bufferViews[pos.bufferView]
+  assert.equal(pos.componentType, 5126)
+  assert.ok(!view.byteStride && pos.count > 500)
+  const offset = file.byteOffset + 28 + length + view.byteOffset + (pos.byteOffset || 0)
+  const shape = new BufferGeometry()
+  shape.setAttribute(
+    'position',
+    new Float32BufferAttribute(new Float32Array(file.buffer, offset, pos.count * 3), 3),
+  )
+  const { g, draw, node } = stage(shape)
+  g.p = point(26.18, 25.89)
+  g.yaw = 1.1
+  const hand = node('DHandR')
+  const yaw = pumpBase('console').quaternion.invert()
+  const p = new V(),
+    axis = new V(1, 0, 0)
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < 140; i++) {
+      g.time += 1 / 60
+      draw()
+    }
+    g.use('pump')
+    for (let i = 1; i <= 95; i++) {
+      g.time += 1 / 60
+      draw()
+      hand.updateWorldMatrix(true, false)
+      const handle = pumpGrip(g, 'console')
+      const points = hand.geometry.attributes.position
+      let nearest = Infinity
+      for (let j = 0; j < points.count; j++) {
+        p.fromBufferAttribute(points, j).applyMatrix4(hand.matrixWorld).sub(handle).applyQuaternion(yaw)
+        if (Math.abs(p.x) < 0.112) nearest = Math.min(nearest, Math.hypot(p.y, p.z))
+        p.applyAxisAngle(axis, -pumpTilt(g))
+        if (Math.abs(p.y) < 0.0176 && p.z < 0 && p.z > -0.252) {
+          const outside = p.z < -0.13 ? Math.abs(p.x) > 0.13 : Math.abs(Math.abs(p.x) - 0.112) > 0.012
+          assert.ok(outside, 'glove inside yoke')
+        }
+      }
+      assert.ok(nearest >= 0.0336, `penetration at ${i} / ${round} distance ${nearest}`)
+      if (i >= 16 && i <= 40) assert.ok(nearest < 0.036)
+    }
+  }
+})
+
+test('during a fast escape turn the hips trail the helmet and recover without changing aim', () => {
+  const { g, node, draw } = stage()
+  const hips = node('DBody').parent
+  g.walking = true
+  g.running = true
+  draw()
+  for (let i = 0; i < 15; i++) {
+    g.yaw += 0.127
+    g.heading = g.yaw
+    draw()
+  }
+  const lag = hips.rotation.y + g.yaw
+  assert.ok(node('DBody').rotation.z > 0.067, 'tank barely rolls in a fast change of heading')
+  assert.ok(lag > 0.22 && lag < 0.45)
+  assert.ok(node('DHead').rotation.y < -0.32)
+  for (let i = 0; i < 60; i++) draw()
+  assert.ok(Math.abs(hips.rotation.y + g.yaw) < 0.002)
+  assert.ok(Math.abs(g.yaw - 1.905) < 0.00001)
 })

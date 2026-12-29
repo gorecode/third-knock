@@ -96,7 +96,10 @@ const surface = new T.ShaderMaterial({
       vec3 a=texture2D(ruffles,p*.28+vec2(.042,-.059)*time).rgb-.5;
       vec3 b=texture2D(ruffles,p.yx*vec2(.47,.72)-vec2(.065,.024)*time).rgb-.5;
       vec3 c=texture2D(ruffles,p*vec2(2.8,1.96)+vec2(.15,.14)*time+.026*b.xy).rgb-.5;
-      vec2 slope=.062*a.xy+.062*b.yx+.077*c.xy;
+      vec2 slope=.061*a.xy+.065*b.yx+.092*c.xy;
+      float fetch=smoothstep(18.,26.,p.x)*smoothstep(15.,20.,p.y);
+      vec2 wind=texture2D(ruffles,p*vec2(.83,3.8)+vec2(.051,-.23)*time+.036*b.yx).xy-.5;
+      slope+=vec2(.126,.047)*wind*fetch;
       float foam=0.;
       #ifdef ECONOMY
         const int activeWaves=${count / 2};
@@ -109,12 +112,19 @@ const surface = new T.ShaderMaterial({
         if(age>2.25 || age<0.) continue;
         vec2 delta=p-source.xy;
         float r=length(delta);
-        float crest=r-.161+.251*b.y*age+.19*c.z*age+.067*a.z-age*(1.12+.72*source.w);
+        float crest=r-.084+.251*b.y*age+.19*c.z*age+.067*a.z-age*(1.12+.72*source.w);
         float envelope=source.w*(1.-smoothstep(.0,2.25,age));
         if(crest<.33){
           float t=crest+.069*b.y+.095*a.z;
           float amp=envelope*exp(-abs(t)*5.5)*(.82+.6*a.z+.49*c.y);
           float k=sin(t*34.)+.52*sin(t*64.);
+          if(source.w>1.5){
+            float trailing=t+.28+.68*age;
+            float echo=exp(-abs(trailing)*7.)*smoothstep(.06,.3,age);
+            float lip=sin(trailing*31.)*echo;
+            slope+=delta/max(.01,r)*.106*envelope*lip;
+            foam+=max(0.,lip-.29+b.z)*.137*envelope;
+          }
           slope+=delta/max(.01,r)*.18*amp*k;
           float froth=.14+.70*smoothstep(.93,1.78,source.w)*(.61+1.23*b.z+.28*c.x);
           foam+=froth*amp*max(0.,k+1.04*c.z-.74)*.33;
@@ -141,16 +151,20 @@ const surface = new T.ShaderMaterial({
         vec3 relative=vec3(34.15,2.38,25.45)-reflectedEye;
         float along=dot(relative,ray);
         vec3 off=relative-ray*along;
-        float shaft=exp2(-dot(off,off)*.55)*smoothstep(-2.,1.4,len-along);
-        reflection+=vec3(.022,.048,.042)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
+        float shaft=exp2(-dot(off,off)*.79)*smoothstep(-2.,1.4,len-along);
+        reflection+=vec3(.048,.092,.078)*shaft*smoothstep(0.,2.,along)*(.95+1.5*b.z);
       }
       vec3 radiance=mix(water*1.55,reflection,visibility);
       radiance*=vec3(.77,.92,.86)*(.35+.67*fresnel);
       float keySpot=glitter(key,N,V);
+      vec3 halfRay=normalize(normalize(key-surface)+V);
+      vec2 streak=(halfRay.xz-N.xz)*vec2(4.5,13.);
+      float stripe=exp2(-dot(streak,streak)*3.1);
+      keySpot+=fetch*stripe*max(.0,.13+.84*wind.x+.64*c.z);
       radiance+=blackout*(keyTint*keySpot+vec3(1.,.345,.075)*glitter(warm,N,V)*smoothstep(18.,26.,p.x));
       vec2 h=p-hunter.xz,q=p-diver.xz;
       float ao=max(.8*exp(-dot(q,q)*4.),.64*exp(-dot(h,h)*.82));
-      vec3 col=(radiance+water)*(1.-ao);
+      vec3 col=(radiance+water)*(1.-ao)*(1.-fetch*.12);
       col+=foam*vec3(.67,.86,.81)*blackout;
       col=mix(col,vec3(.008,.025,.026)*blackout,smoothstep(12.,29.,d));
       float opacity=.751+.239*smoothstep(.04,.77,depth)+.07*fresnel;
@@ -267,11 +281,11 @@ function splashCrown(low: boolean) {
        void main(){
          float t=elapsed, u=uv.y, a=6.2831853*uv.x;
          float rift=sin(9.*a+1.4)+.48*cos(21.*a-.6)+.25*sin(53.*a);
-         float speed=2.14+.41*rift+.28*cos(5.*a+.4);
+         float speed=2.29+.48*rift+.31*cos(5.*a+.4)-.41*cos(a);
          float h=max(.0,t*(speed-4.9*t));
          float s=u*(1.+.14*sin(11.*a+1.));
          float r=.141+.46*t+(.064+.56*t)*s*s+.016*rift;
-         vec3 p=vec3(r*cos(a),h*u-.014,r*sin(a));
+         vec3 p=vec3(r*cos(a)-.45*t*s,h*u-.014,r*sin(a));
          sheet=vec3(cos(a),sin(a),h)*vec3(1.,1.,u);
          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
        }`,
@@ -287,7 +301,7 @@ function splashCrown(low: boolean) {
          float thin=smoothstep(.04,.31,tear)*smoothstep(.0,.046,sheet.z);
          float sun=pow(max(0.,1.-1.6*abs(a.x-b.y)),6.);
          vec3 color=mix(vec3(.033,.13,.117),vec3(.77,.94,.88),.014+.17*b.b+sun*.63);
-         gl_FragColor=vec4(color*blackout, thin*(.045+sun*.181)*(.1+breakup*2.));
+         gl_FragColor=vec4(color*blackout, thin*(.082+sun*.22)*(.1+breakup*2.));
          #include <tonemapping_fragment>
          #include <colorspace_fragment>
        }`,
@@ -376,6 +390,7 @@ function droplets(low: boolean) {
         #include <colorspace_fragment>
       }`,
   })
+  geom.instanceCount = (low ? count / 2 : count) * perImpact
   const mesh = new T.Mesh(geom, mat)
   mesh.layers.set(layer)
   mesh.frustumCulled = false
@@ -465,8 +480,12 @@ export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean
       reflectionTime = -1
     }
     last = g.time
+    let struck = false
     for (const p of points) {
       if (level(p.x, p.z, g.cycle) <= terrain(p.x, p.z)) continue
+      struck ||= p.y > 1.5
+      if (p.y <= 1.5 && impacts[cursor].w > 1.5 && g.time - impacts[cursor].z < 1.35)
+        cursor = (cursor + 1) % active
       impacts[cursor].set(p.x, p.z, g.time - p.w, p.y)
       cursor = (cursor + 1) % active
     }
@@ -490,8 +509,9 @@ export function sea(scene: T.Scene, renderer: T.WebGLRenderer, software: boolean
     framesSince++
     if (
       software &&
+      !struck &&
       reflectionTime >= 0 &&
-      (framesSince < 3 || g.time - reflectionTime < 0.14) &&
+      (strong ? g.time - reflectionTime < 0.066 : framesSince < 3 || g.time - reflectionTime < 0.14) &&
       Math.abs(lastView.dot(view.quaternion)) > 0.988 &&
       lastEye.distanceToSquared(view.position) < 0.86
     ) {

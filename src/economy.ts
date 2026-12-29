@@ -166,6 +166,9 @@ export function economy(scene: T.Scene, shaft: T.SpotLight, points: T.PointLight
   const haze = { value: fog.density }
   const enamel = u.enamel.value.clone()
   enamel.anisotropy = 1
+  const solid = new Map<T.ShaderMaterial, T.ShaderMaterial>()
+  const shell: { node: T.Mesh; near: T.ShaderMaterial; far: T.ShaderMaterial }[] = []
+  const bounds = new T.Sphere()
   let ready = false
   const reducedCast = new Map<T.BufferGeometry, T.BufferGeometry>()
   const materials = new Map<T.MeshStandardMaterial, T.ShaderMaterial>()
@@ -211,7 +214,7 @@ export function economy(scene: T.Scene, shaft: T.SpotLight, points: T.PointLight
     }
     if (source.map && source.normalMap) {
       const shape = node.geometry
-      const keep = ['DBody', 'DHead', 'MHead'].includes(node.name)
+      const keep = ['DBody', 'DHead', 'DHandR', 'MHead'].includes(node.name)
       node.renderOrder = node.name.startsWith('D') ? -4 : -3
       if (!keep) {
         if (!reducedCast.has(shape)) {
@@ -221,13 +224,44 @@ export function economy(scene: T.Scene, shaft: T.SpotLight, points: T.PointLight
         node.geometry = reducedCast.get(shape)
       }
     }
-    node.material = materials.get(source)
+    const near = materials.get(source)
+    if (!near) return
+    if (near.defines.CHITIN) {
+      if (!solid.has(near)) {
+        const far = new T.ShaderMaterial({
+          uniforms: near.uniforms,
+          vertexShader: near.vertexShader,
+          fragmentShader: near.fragmentShader,
+          vertexColors: true,
+          side: near.side,
+          defines: { ...near.defines, SOLID: 1 },
+        })
+        solid.set(near, far)
+      }
+      const far = solid.get(near)
+      if (far) shell.push({ node, near, far })
+    }
+    node.material = near
   }
-  return () => {
+  return (camera: T.PerspectiveCamera) => {
     // Actors are attached after the station lights.
     if (!ready) {
       scene.traverse(install)
       ready = true
+    }
+    // A solid shader allows early depth rejection. Both eyes share x and z.
+    for (const { node, near, far } of shell) {
+      if (!node.geometry.boundingSphere) node.geometry.computeBoundingSphere()
+      node.updateWorldMatrix(true, false)
+      const sphere = node.geometry.boundingSphere
+      if (!sphere) {
+        node.material = near
+        continue
+      }
+      bounds.copy(sphere).applyMatrix4(node.matrixWorld)
+      const dx = bounds.center.x - camera.position.x,
+        dz = bounds.center.z - camera.position.z
+      node.material = dx * dx + dz * dz > (1.21 + bounds.radius) ** 2 ? far : near
     }
     axis.copy(shaft.position).sub(shaft.target.position).normalize()
     haze.value = fog.density

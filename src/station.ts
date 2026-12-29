@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { stationVisibility } from './sight.ts'
 import { controls, shutterPlate, casing, cage, rail, cable, bolt, compression } from './industry.ts'
 import { cells, directions, occupied, terrain, type Game } from './game.ts'
 import {
@@ -265,7 +266,7 @@ function arrow(g: T.Group, x: number, z: number, angle: number, c: number) {
   const m = group(g, x, 0.019, z, angle)
   for (const sign of [-1, 1]) box(m, sign * 0.34, 0, 0, 0.96, 0.012, 0.16, c, 0.35).rotation.y = -sign * 0.78
 }
-export function station(scene: T.Scene) {
+export function station(scene: T.Scene, software = false) {
   const fixed = group(scene),
     moving = group(scene),
     tiles: T.Group[] = [],
@@ -566,9 +567,11 @@ export function station(scene: T.Scene) {
   ]) {
     arrow(lit, x, z, r, ice)
   }
-  partition(fixed)
+  partition(fixed, software ? 2.8 : 8)
   batch(shutter)
-  return (g: Game) => {
+  const updateView = software ? stationVisibility([fixed, ...tiles]) : undefined
+  return (g: Game, camera: T.PerspectiveCamera) => {
+    updateView?.(camera)
     gauges.forEach((gauge, i) => {
       const h = 0.11 + 2.25 * (i === 0 ? 1 - g.cycle : g.cycle)
       gauge.position.y = 0.36 + h / 2

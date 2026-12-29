@@ -61,7 +61,7 @@ float vapor(vec3 dir,float limit,float jitter){
    float radius=dot(axis,axis);
    float center=.197+.115*h;
    float shaft=3.08*exp2(-radius/(center*center)*1.48)/(1.+h*h*.332);
-   float cloudLight=exp2(-radius*.385)*.084;
+   float cloudLight=exp2(-radius*.422)*.069;
    float light=(cloudLight+shaft)*smoothstep(-.26,.15,-p.y)*smoothstep(-4.09,-2.38,p.y);
    if(light>.001)sum+=light*(.034+pow(plume(p),2.65)*1.65)+shaft*.097*smoothstep(-.2,.26,-p.y);
    p+=stepSize*dir;
@@ -165,7 +165,7 @@ void main(){
 
    mist*=.48+.92*fb(stop*.4+dir*27.+vec3(.0,-time*.33,time*.16));
  }
- color+=vec3(.65,1.,.82)*mist*1.14;
+ color+=vec3(.61,1.,.84)*mist*1.16;
  color+=texture2D(bloomTex,v).rgb*.215;
  vec2 shift=(v-.5)*vec2(1.09,.95);
  float vignette=1.-.63*smoothstep(.04,.58,dot(shift,shift));

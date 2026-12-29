@@ -80,7 +80,7 @@ const fixtures: Lamp[] = [
   { x: -1.6, y: 3, z: -8.7, color: 0xffcd85, intensity: 17, range: 8 },
   { x: -1.68, y: 3.85, z: -3.22, color: amber, intensity: 22, range: 7 },
   { x: 32, y: 3.3, z: -2, color: 0xffc073, intensity: 32, range: 9 },
-  { x: 16, y: 4.15, z: 24, color: 0xffc073, intensity: 27, range: 10 },
+  { x: 19.87, y: 3.03, z: 20.98, color: 0xffab59, intensity: 22, range: 8 },
   { x: -32, y: 3.42, z: -2.2, color: 0xffc073, intensity: 28, range: 8 },
   { x: 0, y: 3.5, z: 49.3, color: 0xffc073, intensity: 28, range: 9 },
   { x: -32, y: 3.6, z: 38, color: amber, intensity: 29, range: 10 },
@@ -151,6 +151,13 @@ export function lighting(scene: T.Scene, renderer: T.WebGLRenderer, software: bo
     hand.set(x, base + 2.55, z).addScaledVector(direction, -0.93)
     hand.x += Math.cos(g.yaw) * 1.13
     hand.z += Math.sin(g.yaw) * 1.13
+    const age = t - g.pumpToggleTime
+    const reach =
+      (1 - smooth(1.7, 2.8, Math.hypot(x - 26.8, z - 27))) *
+      smooth(0, 0.26, age) *
+      (1 - smooth(0.71, 1.43, age))
+    hand.addScaledVector(direction, 0.38 * reach)
+    hand.y -= 0.21 * reach
     harness.position.copy(hand)
     harness.color.setHex(g.wet ? 0xa4ffff : 0xffead2)
     harness.intensity = blackout * mix(4.1, 2.9, cabin) * (1 - 0.37 * fork * (1 - pumpLamp))
@@ -169,7 +176,7 @@ export function lighting(scene: T.Scene, renderer: T.WebGLRenderer, software: bo
       lamp.distance = f.range
       lamp.name = f.pump ? 'switchLamp' : 'fixture'
     })
-    if (cheap) cheap()
+    if (cheap) cheap(camera)
     else shadow.needsUpdate = true
   }
 }

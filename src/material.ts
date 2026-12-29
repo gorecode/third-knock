@@ -91,8 +91,10 @@ uniform float rimFlux;
 #ifdef CHITIN
 vec3 shellFinish(vec3 light, vec3 normalView, vec3 eye, vec3 pigment) {
   float d=length(eye);
+  #ifndef SOLID
   float mask=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   if(mask>smoothstep(.72,1.21,d)) discard;
+  #endif
   float grazing=1.-abs(dot(normalView,eye/max(.001,d)));
   float sheen=mix(.42,.93,smoothstep(.48,.97,grazing));
   float peak=max(light.r,max(light.g,light.b));
@@ -110,10 +112,10 @@ vec3 backScatter(vec3 p, vec3 N, vec3 eye, float rough){
   float edge=pow(1.-facing,3.8)*smoothstep(-.4,.48,dot(N,wi));
   float coat=(1.34-rough)*edge;
   #ifdef CHITIN
-  coat*=1.-.72*smoothstep(.42,.91,N.y);
+  coat*=1.54-.68*smoothstep(.42,.91,N.y);
   #endif
   float glancing=smoothstep(.22,.88,1.-facing);
-  return vec3(.62,.95,.84)*rimFlux*back*coat*mix(1.05,2.41,glancing)/(1.+.204*r);
+  return vec3(.68,1.,.89)*rimFlux*back*coat*mix(1.05,2.77,glancing)/(1.+.204*r);
 }
 `
 
@@ -297,7 +299,7 @@ export function batch(g: T.Group) {
   for (const m of meshes) m.removeFromParent()
   panel(g, mergeGeometries(parts))
 }
-export function partition(g: T.Group) {
+export function partition(g: T.Group, size = 8) {
   const buckets = new Map<string, T.Group>()
   const meshes: T.Mesh[] = []
   g.updateWorldMatrix(true, true)
@@ -306,7 +308,7 @@ export function partition(g: T.Group) {
   })
   for (const m of meshes) {
     const pos = m.getWorldPosition(new V())
-    const id = [Math.round(pos.x / 8), Math.round(pos.z / 8)].join(',')
+    const id = [Math.round(pos.x / size), Math.round(pos.z / size)].join(',')
     if (!buckets.has(id)) buckets.set(id, group(g))
     buckets.get(id)?.attach(m)
   }

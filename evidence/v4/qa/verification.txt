@@ -1,0 +1,26 @@
+C episode 30.750000 s 738 video frames + audio
+C side 30.833333 s 740 video frames + audio
+D episode 30.916667 s 742 video frames + audio
+D side 30.583333 s 734 video frames + audio
+water hatch 2429 ms
+catch generator 2425 ms
+solo Снаружи   •   Тук
+pair Из-под пола   •   Тук
+C1 25.03 3/30 [ 678, 382 ]
+D1 19.7 1/30 [ 678, 382 ]
+C2 13.73 0/30 [ 678, 382 ]
+D2 13.87 0/30 [ 678, 382 ]
+C3 13.17 0/30 [ 678, 382 ]
+D3 20 0/30 [ 678, 382 ]
+C-full 5.57 0/30 [ 1280, 720 ]
+D-full 3.63 0/30 [ 1280, 720 ]
+First D full run rejected for a late bend {
+  buffer: [ 1280, 720 ],
+  mean: 1.63,
+  p95ms: 905,
+  over100ms: 46,
+  maxMs: 2378,
+  worst: 0,
+  secondsAt30: 0,
+  bend: { afterMs: 56257, maxMs: 734 }
+}

@@ -1,0 +1,2 @@
+normal 360 HUD samples match the C timeline
+detailed 360 HUD samples match the C timeline

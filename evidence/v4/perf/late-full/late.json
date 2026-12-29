@@ -1,0 +1,16 @@
+{
+  "buffer": [
+    1280,
+    720
+  ],
+  "mean": 1.63,
+  "p95ms": 905,
+  "over100ms": 46,
+  "maxMs": 2378,
+  "worst": 0,
+  "secondsAt30": 0,
+  "bend": {
+    "afterMs": 56257,
+    "maxMs": 734
+  }
+}

@@ -1,14 +1,18 @@
 # Третий стук
 
-## [Играть](https://gorecode.github.io/third-knock/) · опубликованная версия A
+## [Играть](https://gorecode.github.io/third-knock/) · опубликованная ранее версия
+
+**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-d/evidence/v4/third-knock-d.zip)** · D доступна в ZIP. Страница на GitHub Pages осталась без изменений.
+
+[Эпизод C](evidence/v4/C/episode.mp4) · [Эпизод D](evidence/v4/D/episode.mp4) · [Сравнение и замеры](evidence/v4/README.md) · [Звуковые подсказки C](evidence/v3/)
 
 **[Скачать версию B для компьютера](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-b/evidence/v2/third-knock-b.zip)** · [Игровая запись со звуком](evidence/v2/episode.mp4) · [Сравнение с A](evidence/v2/report.md)
 
 На станции под водой погас свет. Надо добраться до генератора, но за переборкой кто-то просит о помощи. Лучше играть в наушниках. Удары, направление и шум механизмов дублируются текстом.
 
-![Водолаз у насоса, кадр из игры B](evidence/v2/strike-clean.jpg)
+![Удар лапы у насоса, игровой кадр D](evidence/v4/D/strike.jpg)
 
-## Запуск B
+## Запуск D
 
 Распакуйте ZIP и выполните в папке, где лежит каталог `dist`
 
@@ -43,7 +47,7 @@ npm run typecheck
 npm run lint
 npm run build
 node scripts/check-pages.mjs
-sha256sum -c evidence/v2/SHA256SUMS
+sha256sum -c evidence/v4/SHA256SUMS
 npm run serve
 ```
 
@@ -68,22 +72,24 @@ cmp art/cast.glb dist/cast.glb
 
 [Game and Pages](https://github.com/gorecode/third-knock/actions/workflows/pages.yml) проверяет PR в `main` и `feature/third-knock`. Проверки ограничивают сборку четырьмя файлами, проверяют относительные пути и встроенные текстуры модели. В CI результат сборки должен совпасть с сохранённым `dist/`.
 
-Загрузка артефакта Pages и развёртывание разрешены только после успешных проверок при обновлении `main`. Ветка B сохраняет [публичную A](https://gorecode.github.io/third-knock/) и её [исходную публикацию](https://github.com/gorecode/third-knock/actions/runs/52270951481).
+Загрузка артефакта Pages и развёртывание разрешены только после успешных проверок при обновлении `main`. Для D публикация не запускалась. Для сравнения сохранены [материалы A](evidence/report.md), [B](evidence/v2/report.md) и [C](evidence/v3/). Контрольные суммы предыдущих итераций относятся к их собственным сборкам.
 
 ### Повторение в браузере
+
+[Команды для сравнения C и D](evidence/v4/README.md). Для обычного прохождения приведённые ниже команды используют текущую сборку. Проверка verify-v2 читает архив B.
 
 Далее раскрываются события игры. Нужны Linux, Xvfb, Chromium, FFmpeg с libx264 и ffprobe. Оставьте сервер на порту 4173 и откройте второй терминал. Установите Chromium через `npx playwright install chromium` или укажите свой исполняемый файл через `CHROME`.
 
 ```sh
 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/check-offline.mjs
-export OUT=.scratch/replay-b TIMEOUT_FACTOR=7 SMALL=1
+export OUT=.scratch/replay-d TIMEOUT_FACTOR=7 SMALL=1
 for run in water catch solo pair perf; do
   xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs "$run" || exit 1
 done
 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode --record
-OUT=.scratch/turn-b PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs survey
-OUT=.scratch/frames-b PROFILE=quality=full STILLS=1 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode
-OUT=.scratch/native-b PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs perf
+OUT=.scratch/turn-d PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs survey
+OUT=.scratch/frames-d PROFILE=quality=full STILLS=1 xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs episode
+OUT=.scratch/native-d PROFILE=quality=full xvfb-run -a -s '-screen 0 1440x900x24' node scripts/play.mjs perf
 OUT=evidence/v2 node scripts/verify-v2.mjs
 ```
 

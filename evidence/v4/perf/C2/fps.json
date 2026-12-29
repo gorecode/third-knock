@@ -1,0 +1,53 @@
+{
+  "start": 83783,
+  "counts": [
+    16,
+    15,
+    13,
+    10,
+    14,
+    13,
+    14,
+    13,
+    12,
+    12,
+    17,
+    17,
+    16,
+    11,
+    14,
+    16,
+    17,
+    15,
+    14,
+    12,
+    13,
+    10,
+    14,
+    15,
+    15,
+    12,
+    15,
+    15,
+    10,
+    12
+  ],
+  "chaseFrames": 412,
+  "waterFrames": 412,
+  "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+  "scale": 0.53,
+  "buffer": [
+    678,
+    382
+  ],
+  "mean": 13.73,
+  "secondsAt30": 0,
+  "worst": 10,
+  "p95ms": 114,
+  "over100ms": 46,
+  "maxMs": 237,
+  "bend": {
+    "frames": 8,
+    "maxMs": 99
+  }
+}

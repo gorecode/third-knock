@@ -1,8 +1,8 @@
 # Третий стук
 
-## [Играть](https://gorecode.github.io/third-knock/) · опубликованная ранее версия
+## [Играть](https://gorecode.github.io/third-knock/) · версия D в браузере
 
-**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-d/evidence/v4-fix/third-knock-d.zip)** · D доступна в ZIP. Страница на GitHub Pages осталась без изменений.
+**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/72ff5b88c5abadc8bbc6de98821bab50ceaf7722/evidence/v4-fix/third-knock-d.zip)** · [Инструкция по запуску](#запуск-d)
 
 [Эпизод C](evidence/v4/C/episode.mp4) · [Эпизод D](evidence/v4-fix/D/episode.mp4) · [Удар и погоня после проверки](evidence/v4-fix/README.md) · [D до правки](evidence/v4/D/episode.mp4) · [Сравнение и замеры](evidence/v4/README.md) · [Звуковые подсказки C](evidence/v3/)
 
@@ -72,7 +72,7 @@ cmp art/cast.glb dist/cast.glb
 
 [Game and Pages](https://github.com/gorecode/third-knock/actions/workflows/pages.yml) проверяет PR в `main` и `feature/third-knock`. Проверки ограничивают сборку четырьмя файлами, проверяют относительные пути и встроенные текстуры модели. В CI результат сборки должен совпасть с сохранённым `dist/`.
 
-Загрузка артефакта Pages и развёртывание разрешены только после успешных проверок при обновлении `main`. Для D публикация не запускалась. Для сравнения сохранены [материалы A](evidence/report.md), [B](evidence/v2/report.md) и [C](evidence/v3/). Контрольные суммы предыдущих итераций относятся к их собственным сборкам.
+После успешных проверок при обновлении `main` GitHub Actions публикует на Pages только содержимое `dist/`. Для сравнения сохранены [материалы A](evidence/report.md), [B](evidence/v2/report.md) и [C](evidence/v3/). Контрольные суммы предыдущих итераций относятся к их собственным сборкам.
 
 ### Повторение в браузере
 

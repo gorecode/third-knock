@@ -1,0 +1,23 @@
+--- a/src/sight.ts
++++ b/src/sight.ts
+@@ -4 +4 @@
+-const walls = [...cells.values()].flatMap(({ x, z }) =>
++const segments = [...cells.values()].flatMap(({ x, z }) =>
+@@ -13,0 +14,10 @@
++
++const walls = segments.filter((s) => !segments.some((w) =>
++  w.axis === s.axis && w.sign === s.sign && w.plane === s.plane && w.hi === s.lo))
++for (const wall of walls) {
++  for (;;) {
++    const next = segments.find((w) => w.axis === wall.axis && w.sign === wall.sign && w.plane === wall.plane && w.lo === wall.hi)
++    if (!next) break
++    wall.hi = next.hi
++  }
++}
+--- a/src/station.ts
++++ b/src/station.ts
+@@ -340 +340 @@
+-      const m = wall(g, dx * 4, dz * 4, (-j * Math.PI) / 2)
++      const m = wall(software ? root : g, dx * 4, dz * 4, (-j * Math.PI) / 2)
+@@ -377,0 +378 @@
++      if (software) batch(m)

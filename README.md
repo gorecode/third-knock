@@ -2,15 +2,15 @@
 
 ## [Играть](https://gorecode.github.io/third-knock/) · опубликованная ранее версия
 
-**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-d/evidence/v4/third-knock-d.zip)** · D доступна в ZIP. Страница на GitHub Pages осталась без изменений.
+**[Скачать D для запуска офлайн](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-d/evidence/v4-fix/third-knock-d.zip)** · D доступна в ZIP. Страница на GitHub Pages осталась без изменений.
 
-[Эпизод C](evidence/v4/C/episode.mp4) · [Эпизод D](evidence/v4/D/episode.mp4) · [Сравнение и замеры](evidence/v4/README.md) · [Звуковые подсказки C](evidence/v3/)
+[Эпизод C](evidence/v4/C/episode.mp4) · [Эпизод D](evidence/v4-fix/D/episode.mp4) · [Удар и погоня после проверки](evidence/v4-fix/README.md) · [D до правки](evidence/v4/D/episode.mp4) · [Сравнение и замеры](evidence/v4/README.md) · [Звуковые подсказки C](evidence/v3/)
 
 **[Скачать версию B для компьютера](https://raw.githubusercontent.com/gorecode/third-knock/refs/heads/feature/third-knock-b/evidence/v2/third-knock-b.zip)** · [Игровая запись со звуком](evidence/v2/episode.mp4) · [Сравнение с A](evidence/v2/report.md)
 
 На станции под водой погас свет. Надо добраться до генератора, но за переборкой кто-то просит о помощи. Лучше играть в наушниках. Удары, направление и шум механизмов дублируются текстом.
 
-![Удар лапы у насоса, игровой кадр D](evidence/v4/D/strike.jpg)
+![Удар лапы у насоса, игровой кадр D](evidence/v4-fix/D/strike.jpg)
 
 ## Запуск D
 
@@ -47,7 +47,7 @@ npm run typecheck
 npm run lint
 npm run build
 node scripts/check-pages.mjs
-sha256sum -c evidence/v4/SHA256SUMS
+sha256sum -c evidence/v4-fix/SHA256SUMS
 npm run serve
 ```
 

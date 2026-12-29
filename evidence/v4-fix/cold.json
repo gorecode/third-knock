@@ -1,0 +1,2269 @@
+[
+  {
+    "sha": "2f2a8a08a6720e61c7797d43f440cb0a0232e624f460fc045d7a2d4832728e91",
+    "ready": {
+      "kind": "ready",
+      "ms": 1323,
+      "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+      "scale": 0.77,
+      "software": true
+    },
+    "click": 2065.5,
+    "first": 2115,
+    "clickToFrame": 50,
+    "clickToMotion": 189,
+    "secondGap": 5,
+    "maxFirstSecond": 134,
+    "log": [
+      {
+        "kind": "ready",
+        "ms": 1323,
+        "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+        "scale": 0.77,
+        "software": true
+      },
+      {
+        "kind": "click",
+        "ms": 2065.5
+      },
+      {
+        "kind": "event",
+        "ms": 2107,
+        "event": {
+          "kind": "start",
+          "text": "hatch",
+          "time": 0,
+          "at": {
+            "x": -0.4,
+            "z": 5.1
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2115,
+        "t": 0,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2120,
+        "t": 0.017,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "down",
+        "ms": 2123,
+        "code": "KeyW"
+      },
+      {
+        "kind": "event",
+        "ms": 2133,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.033,
+          "at": {
+            "x": -0.4,
+            "z": 5.09
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2254,
+        "t": 0.05,
+        "x": -0.4,
+        "z": 5.07,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2260,
+        "t": 0.15,
+        "x": -0.39,
+        "z": 5,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2267,
+        "t": 0.167,
+        "x": -0.39,
+        "z": 4.98,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2283,
+        "t": 0.183,
+        "x": -0.39,
+        "z": 4.97,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2317,
+        "t": 0.217,
+        "x": -0.38,
+        "z": 4.95,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2359,
+        "t": 0.25,
+        "x": -0.38,
+        "z": 4.92,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2402,
+        "t": 0.3,
+        "x": -0.38,
+        "z": 4.88,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2450,
+        "t": 0.35,
+        "x": -0.37,
+        "z": 4.84,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2479,
+        "t": 0.367,
+        "x": -0.37,
+        "z": 4.83,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2541,
+        "t": 0.433,
+        "x": -0.37,
+        "z": 4.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2596,
+        "t": 0.483,
+        "x": -0.36,
+        "z": 4.74,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2628,
+        "t": 0.517,
+        "x": -0.36,
+        "z": 4.71,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2672,
+        "t": 0.567,
+        "x": -0.36,
+        "z": 4.67,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2737,
+        "t": 0.633,
+        "x": -0.35,
+        "z": 4.62,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2780,
+        "t": 0.667,
+        "x": -0.35,
+        "z": 4.6,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2816,
+        "t": 0.7,
+        "x": -0.34,
+        "z": 4.57,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2879,
+        "t": 0.767,
+        "x": -0.34,
+        "z": 4.52,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2918,
+        "t": 0.817,
+        "x": -0.33,
+        "z": 4.48,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2952,
+        "t": 0.85,
+        "x": -0.33,
+        "z": 4.45,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2995,
+        "t": 0.883,
+        "x": -0.33,
+        "z": 4.43,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3048,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.9,
+          "at": {
+            "x": -0.33,
+            "z": 4.42
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3050,
+        "t": 0.95,
+        "x": -0.32,
+        "z": 4.38,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3087,
+        "t": 0.983,
+        "x": -0.32,
+        "z": 4.35,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "fps",
+        "ms": 3118,
+        "frames": 25,
+        "duration": 1007,
+        "scale": 0.77,
+        "calls": 98,
+        "triangles": 98708
+      },
+      {
+        "kind": "frame",
+        "ms": 3118,
+        "t": 1.017,
+        "x": -0.32,
+        "z": 4.33,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3252,
+        "t": 1.05,
+        "x": -0.32,
+        "z": 4.3,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3253,
+        "event": {
+          "kind": "knock",
+          "text": "Тук",
+          "time": 1.1,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3257,
+        "t": 1.15,
+        "x": -0.31,
+        "z": 4.22,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3266,
+        "t": 1.167,
+        "x": -0.31,
+        "z": 4.21,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3302,
+        "t": 1.2,
+        "x": -0.3,
+        "z": 4.18,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3357,
+        "t": 1.25,
+        "x": -0.3,
+        "z": 4.14,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3396,
+        "t": 1.283,
+        "x": -0.3,
+        "z": 4.12,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3431,
+        "t": 1.317,
+        "x": -0.29,
+        "z": 4.09,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3457,
+        "t": 1.35,
+        "x": -0.29,
+        "z": 4.07,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3498,
+        "t": 1.383,
+        "x": -0.29,
+        "z": 4.04,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3552,
+        "t": 1.45,
+        "x": -0.28,
+        "z": 3.99,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3598,
+        "t": 1.483,
+        "x": -0.28,
+        "z": 3.96,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3640,
+        "t": 1.533,
+        "x": -0.28,
+        "z": 3.93,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3674,
+        "t": 1.567,
+        "x": -0.27,
+        "z": 3.9,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3723,
+        "t": 1.617,
+        "x": -0.27,
+        "z": 3.86,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3757,
+        "t": 1.65,
+        "x": -0.27,
+        "z": 3.84,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3782,
+        "event": {
+          "kind": "knock",
+          "text": "Тук  •  тук",
+          "time": 1.683,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3785,
+        "t": 1.683,
+        "x": -0.26,
+        "z": 3.81,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3824,
+        "t": 1.717,
+        "x": -0.26,
+        "z": 3.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "up",
+        "ms": 3825,
+        "code": "KeyW"
+      }
+    ]
+  },
+  {
+    "sha": "fe3ff8504eb88caab68deed0556f18d24dea7eaf6278b0ed0665c678af16eebb",
+    "ready": {
+      "kind": "ready",
+      "ms": 1178,
+      "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+      "scale": 0.77,
+      "software": true
+    },
+    "click": 1801.7000007629395,
+    "first": 1846,
+    "clickToFrame": 44,
+    "clickToMotion": 68,
+    "secondGap": 4,
+    "maxFirstSecond": 46,
+    "log": [
+      {
+        "kind": "ready",
+        "ms": 1178,
+        "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+        "scale": 0.77,
+        "software": true
+      },
+      {
+        "kind": "click",
+        "ms": 1801.7000007629395
+      },
+      {
+        "kind": "event",
+        "ms": 1840,
+        "event": {
+          "kind": "start",
+          "text": "hatch",
+          "time": 0,
+          "at": {
+            "x": -0.4,
+            "z": 5.1
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 1846,
+        "t": 0,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1850,
+        "t": 0.017,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "down",
+        "ms": 1853,
+        "code": "KeyW"
+      },
+      {
+        "kind": "event",
+        "ms": 1867,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.033,
+          "at": {
+            "x": -0.4,
+            "z": 5.09
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 1870,
+        "t": 0.05,
+        "x": -0.4,
+        "z": 5.07,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1887,
+        "t": 0.067,
+        "x": -0.4,
+        "z": 5.06,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1910,
+        "t": 0.083,
+        "x": -0.39,
+        "z": 5.05,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1951,
+        "t": 0.133,
+        "x": -0.39,
+        "z": 5.01,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1985,
+        "t": 0.167,
+        "x": -0.39,
+        "z": 4.98,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2022,
+        "t": 0.2,
+        "x": -0.39,
+        "z": 4.96,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2056,
+        "t": 0.233,
+        "x": -0.38,
+        "z": 4.93,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2102,
+        "t": 0.283,
+        "x": -0.38,
+        "z": 4.89,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2146,
+        "t": 0.317,
+        "x": -0.38,
+        "z": 4.87,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2178,
+        "t": 0.35,
+        "x": -0.37,
+        "z": 4.84,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2215,
+        "t": 0.383,
+        "x": -0.37,
+        "z": 4.82,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2261,
+        "t": 0.433,
+        "x": -0.37,
+        "z": 4.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2300,
+        "t": 0.467,
+        "x": -0.36,
+        "z": 4.75,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2333,
+        "t": 0.5,
+        "x": -0.36,
+        "z": 4.73,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2377,
+        "t": 0.55,
+        "x": -0.36,
+        "z": 4.69,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2419,
+        "t": 0.6,
+        "x": -0.35,
+        "z": 4.65,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2457,
+        "t": 0.633,
+        "x": -0.35,
+        "z": 4.62,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2497,
+        "t": 0.667,
+        "x": -0.35,
+        "z": 4.6,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2525,
+        "t": 0.7,
+        "x": -0.34,
+        "z": 4.57,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2568,
+        "t": 0.75,
+        "x": -0.34,
+        "z": 4.53,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2604,
+        "t": 0.783,
+        "x": -0.34,
+        "z": 4.51,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2634,
+        "t": 0.8,
+        "x": -0.34,
+        "z": 4.49,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2666,
+        "t": 0.833,
+        "x": -0.33,
+        "z": 4.47,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2707,
+        "t": 0.883,
+        "x": -0.33,
+        "z": 4.43,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 2731,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.9,
+          "at": {
+            "x": -0.33,
+            "z": 4.42
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2733,
+        "t": 0.9,
+        "x": -0.33,
+        "z": 4.42,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2776,
+        "t": 0.95,
+        "x": -0.32,
+        "z": 4.38,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2811,
+        "t": 0.983,
+        "x": -0.32,
+        "z": 4.35,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2841,
+        "t": 1.017,
+        "x": -0.32,
+        "z": 4.33,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "fps",
+        "ms": 2878,
+        "frames": 31,
+        "duration": 1025,
+        "scale": 0.77,
+        "calls": 98,
+        "triangles": 98708
+      },
+      {
+        "kind": "frame",
+        "ms": 2878,
+        "t": 1.05,
+        "x": -0.32,
+        "z": 4.3,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2913,
+        "t": 1.083,
+        "x": -0.31,
+        "z": 4.27,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 2947,
+        "event": {
+          "kind": "knock",
+          "text": "Тук",
+          "time": 1.1,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2950,
+        "t": 1.117,
+        "x": -0.31,
+        "z": 4.25,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2982,
+        "t": 1.15,
+        "x": -0.31,
+        "z": 4.22,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3012,
+        "t": 1.183,
+        "x": -0.3,
+        "z": 4.2,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3051,
+        "t": 1.233,
+        "x": -0.3,
+        "z": 4.16,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3093,
+        "t": 1.267,
+        "x": -0.3,
+        "z": 4.13,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3127,
+        "t": 1.3,
+        "x": -0.3,
+        "z": 4.11,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3157,
+        "t": 1.333,
+        "x": -0.29,
+        "z": 4.08,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3195,
+        "t": 1.367,
+        "x": -0.29,
+        "z": 4.05,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3230,
+        "t": 1.4,
+        "x": -0.29,
+        "z": 4.03,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3273,
+        "t": 1.45,
+        "x": -0.28,
+        "z": 3.99,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3306,
+        "t": 1.483,
+        "x": -0.28,
+        "z": 3.96,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3338,
+        "t": 1.517,
+        "x": -0.28,
+        "z": 3.94,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3389,
+        "t": 1.567,
+        "x": -0.27,
+        "z": 3.9,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3428,
+        "t": 1.6,
+        "x": -0.27,
+        "z": 3.87,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3462,
+        "t": 1.633,
+        "x": -0.27,
+        "z": 3.85,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3495,
+        "t": 1.667,
+        "x": -0.27,
+        "z": 3.82,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3537,
+        "event": {
+          "kind": "knock",
+          "text": "Тук  •  тук",
+          "time": 1.683,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3539,
+        "t": 1.717,
+        "x": -0.26,
+        "z": 3.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "up",
+        "ms": 3556,
+        "code": "KeyW"
+      },
+      {
+        "kind": "frame",
+        "ms": 3576,
+        "t": 1.75,
+        "x": -0.26,
+        "z": 3.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      }
+    ]
+  },
+  {
+    "sha": "fe3ff8504eb88caab68deed0556f18d24dea7eaf6278b0ed0665c678af16eebb",
+    "ready": {
+      "kind": "ready",
+      "ms": 1229,
+      "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+      "scale": 0.77,
+      "software": true
+    },
+    "click": 1928.1000022888184,
+    "first": 1987,
+    "clickToFrame": 59,
+    "clickToMotion": 108,
+    "secondGap": 6,
+    "maxFirstSecond": 83,
+    "log": [
+      {
+        "kind": "ready",
+        "ms": 1229,
+        "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+        "scale": 0.77,
+        "software": true
+      },
+      {
+        "kind": "click",
+        "ms": 1928.1000022888184
+      },
+      {
+        "kind": "event",
+        "ms": 1977,
+        "event": {
+          "kind": "start",
+          "text": "hatch",
+          "time": 0,
+          "at": {
+            "x": -0.4,
+            "z": 5.1
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 1987,
+        "t": 0,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 1993,
+        "t": 0.017,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2010,
+        "t": 0.05,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "down",
+        "ms": 2011,
+        "code": "KeyW"
+      },
+      {
+        "kind": "event",
+        "ms": 2030,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.067,
+          "at": {
+            "x": -0.4,
+            "z": 5.09
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2036,
+        "t": 0.067,
+        "x": -0.4,
+        "z": 5.09,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2083,
+        "t": 0.117,
+        "x": -0.39,
+        "z": 5.05,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2127,
+        "t": 0.167,
+        "x": -0.39,
+        "z": 5.01,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2176,
+        "t": 0.217,
+        "x": -0.39,
+        "z": 4.97,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2220,
+        "t": 0.25,
+        "x": -0.38,
+        "z": 4.95,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2269,
+        "t": 0.3,
+        "x": -0.38,
+        "z": 4.91,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2315,
+        "t": 0.35,
+        "x": -0.38,
+        "z": 4.87,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2363,
+        "t": 0.4,
+        "x": -0.37,
+        "z": 4.83,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2419,
+        "t": 0.467,
+        "x": -0.37,
+        "z": 4.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2474,
+        "t": 0.517,
+        "x": -0.36,
+        "z": 4.74,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2515,
+        "t": 0.55,
+        "x": -0.36,
+        "z": 4.71,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2598,
+        "t": 0.65,
+        "x": -0.35,
+        "z": 4.64,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2656,
+        "t": 0.7,
+        "x": -0.35,
+        "z": 4.6,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2692,
+        "t": 0.75,
+        "x": -0.34,
+        "z": 4.56,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2730,
+        "t": 0.767,
+        "x": -0.34,
+        "z": 4.55,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2783,
+        "t": 0.817,
+        "x": -0.34,
+        "z": 4.51,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2834,
+        "t": 0.867,
+        "x": -0.33,
+        "z": 4.47,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2874,
+        "t": 0.9,
+        "x": -0.33,
+        "z": 4.44,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 2904,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.933,
+          "at": {
+            "x": -0.33,
+            "z": 4.42
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2906,
+        "t": 0.95,
+        "x": -0.33,
+        "z": 4.4,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2963,
+        "t": 1.017,
+        "x": -0.32,
+        "z": 4.35,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "fps",
+        "ms": 3003,
+        "frames": 24,
+        "duration": 1012,
+        "scale": 0.77,
+        "calls": 98,
+        "triangles": 98708
+      },
+      {
+        "kind": "frame",
+        "ms": 3003,
+        "t": 1.033,
+        "x": -0.32,
+        "z": 4.34,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3133,
+        "t": 1.067,
+        "x": -0.32,
+        "z": 4.31,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3134,
+        "event": {
+          "kind": "knock",
+          "text": "Тук",
+          "time": 1.1,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3137,
+        "t": 1.167,
+        "x": -0.31,
+        "z": 4.24,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3141,
+        "t": 1.183,
+        "x": -0.31,
+        "z": 4.22,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3172,
+        "t": 1.2,
+        "x": -0.31,
+        "z": 4.21,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3211,
+        "t": 1.25,
+        "x": -0.3,
+        "z": 4.17,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3246,
+        "t": 1.3,
+        "x": -0.3,
+        "z": 4.13,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3291,
+        "t": 1.317,
+        "x": -0.3,
+        "z": 4.12,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3325,
+        "t": 1.367,
+        "x": -0.29,
+        "z": 4.08,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3359,
+        "t": 1.4,
+        "x": -0.29,
+        "z": 4.05,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3414,
+        "t": 1.45,
+        "x": -0.29,
+        "z": 4.02,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3453,
+        "t": 1.5,
+        "x": -0.28,
+        "z": 3.98,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3488,
+        "t": 1.517,
+        "x": -0.28,
+        "z": 3.96,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3520,
+        "t": 1.55,
+        "x": -0.28,
+        "z": 3.94,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3562,
+        "t": 1.6,
+        "x": -0.27,
+        "z": 3.9,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3605,
+        "t": 1.65,
+        "x": -0.27,
+        "z": 3.86,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3640,
+        "event": {
+          "kind": "knock",
+          "text": "Тук  •  тук",
+          "time": 1.683,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3643,
+        "t": 1.683,
+        "x": -0.27,
+        "z": 3.84,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3677,
+        "t": 1.717,
+        "x": -0.26,
+        "z": 3.81,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "up",
+        "ms": 3713,
+        "code": "KeyW"
+      }
+    ]
+  },
+  {
+    "sha": "2f2a8a08a6720e61c7797d43f440cb0a0232e624f460fc045d7a2d4832728e91",
+    "ready": {
+      "kind": "ready",
+      "ms": 1333,
+      "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+      "scale": 0.77,
+      "software": true
+    },
+    "click": 1973.7000007629395,
+    "first": 2018,
+    "clickToFrame": 44,
+    "clickToMotion": 147,
+    "secondGap": 5,
+    "maxFirstSecond": 98,
+    "log": [
+      {
+        "kind": "ready",
+        "ms": 1333,
+        "driver": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+        "scale": 0.77,
+        "software": true
+      },
+      {
+        "kind": "click",
+        "ms": 1973.7000007629395
+      },
+      {
+        "kind": "event",
+        "ms": 2010,
+        "event": {
+          "kind": "start",
+          "text": "hatch",
+          "time": 0,
+          "at": {
+            "x": -0.4,
+            "z": 5.1
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2018,
+        "t": 0,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2023,
+        "t": 0.033,
+        "x": -0.4,
+        "z": 5.1,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "down",
+        "ms": 2026,
+        "code": "KeyW"
+      },
+      {
+        "kind": "event",
+        "ms": 2035,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.05,
+          "at": {
+            "x": -0.4,
+            "z": 5.09
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2121,
+        "t": 0.05,
+        "x": -0.4,
+        "z": 5.09,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2125,
+        "t": 0.117,
+        "x": -0.39,
+        "z": 5.04,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2136,
+        "t": 0.15,
+        "x": -0.39,
+        "z": 5.01,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2152,
+        "t": 0.167,
+        "x": -0.39,
+        "z": 5,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2171,
+        "t": 0.167,
+        "x": -0.39,
+        "z": 5,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2217,
+        "t": 0.2,
+        "x": -0.39,
+        "z": 4.97,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2253,
+        "t": 0.25,
+        "x": -0.38,
+        "z": 4.93,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2297,
+        "t": 0.3,
+        "x": -0.38,
+        "z": 4.89,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2323,
+        "t": 0.317,
+        "x": -0.38,
+        "z": 4.88,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2370,
+        "t": 0.367,
+        "x": -0.37,
+        "z": 4.84,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2418,
+        "t": 0.433,
+        "x": -0.37,
+        "z": 4.79,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2447,
+        "t": 0.45,
+        "x": -0.37,
+        "z": 4.78,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2481,
+        "t": 0.467,
+        "x": -0.36,
+        "z": 4.76,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2515,
+        "t": 0.517,
+        "x": -0.36,
+        "z": 4.73,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2559,
+        "t": 0.55,
+        "x": -0.36,
+        "z": 4.7,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2596,
+        "t": 0.6,
+        "x": -0.35,
+        "z": 4.66,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2623,
+        "t": 0.617,
+        "x": -0.35,
+        "z": 4.65,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2661,
+        "t": 0.65,
+        "x": -0.35,
+        "z": 4.62,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2724,
+        "t": 0.717,
+        "x": -0.34,
+        "z": 4.57,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2757,
+        "t": 0.767,
+        "x": -0.34,
+        "z": 4.53,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2788,
+        "t": 0.8,
+        "x": -0.34,
+        "z": 4.51,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2829,
+        "t": 0.817,
+        "x": -0.34,
+        "z": 4.49,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2871,
+        "t": 0.867,
+        "x": -0.33,
+        "z": 4.45,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 2901,
+        "event": {
+          "kind": "step",
+          "text": "splash",
+          "time": 0.917,
+          "at": {
+            "x": -0.33,
+            "z": 4.42
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 2904,
+        "t": 0.917,
+        "x": -0.33,
+        "z": 4.42,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2935,
+        "t": 0.95,
+        "x": -0.33,
+        "z": 4.39,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 2963,
+        "t": 0.95,
+        "x": -0.33,
+        "z": 4.39,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3012,
+        "t": 1,
+        "x": -0.32,
+        "z": 4.35,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "fps",
+        "ms": 3052,
+        "frames": 30,
+        "duration": 1037,
+        "scale": 0.77,
+        "calls": 98,
+        "triangles": 98708
+      },
+      {
+        "kind": "frame",
+        "ms": 3052,
+        "t": 1.05,
+        "x": -0.32,
+        "z": 4.31,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3081,
+        "t": 1.067,
+        "x": -0.32,
+        "z": 4.3,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3113,
+        "event": {
+          "kind": "knock",
+          "text": "Тук",
+          "time": 1.1,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3115,
+        "t": 1.1,
+        "x": -0.31,
+        "z": 4.27,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3152,
+        "t": 1.15,
+        "x": -0.31,
+        "z": 4.24,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3192,
+        "t": 1.2,
+        "x": -0.3,
+        "z": 4.2,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3227,
+        "t": 1.217,
+        "x": -0.3,
+        "z": 4.18,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3258,
+        "t": 1.25,
+        "x": -0.3,
+        "z": 4.16,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3291,
+        "t": 1.3,
+        "x": -0.3,
+        "z": 4.12,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3334,
+        "t": 1.333,
+        "x": -0.29,
+        "z": 4.09,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3374,
+        "t": 1.367,
+        "x": -0.29,
+        "z": 4.07,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3404,
+        "t": 1.4,
+        "x": -0.29,
+        "z": 4.04,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3442,
+        "t": 1.45,
+        "x": -0.28,
+        "z": 4,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3484,
+        "t": 1.483,
+        "x": -0.28,
+        "z": 3.98,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3519,
+        "t": 1.517,
+        "x": -0.28,
+        "z": 3.95,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3548,
+        "t": 1.55,
+        "x": -0.28,
+        "z": 3.93,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3578,
+        "t": 1.567,
+        "x": -0.27,
+        "z": 3.91,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3613,
+        "t": 1.6,
+        "x": -0.27,
+        "z": 3.89,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3647,
+        "t": 1.633,
+        "x": -0.27,
+        "z": 3.86,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "event",
+        "ms": 3686,
+        "event": {
+          "kind": "knock",
+          "text": "Тук  •  тук",
+          "time": 1.683,
+          "at": {
+            "x": 3.4,
+            "z": -3.6
+          }
+        }
+      },
+      {
+        "kind": "frame",
+        "ms": 3689,
+        "t": 1.683,
+        "x": -0.27,
+        "z": 3.82,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      },
+      {
+        "kind": "frame",
+        "ms": 3724,
+        "t": 1.717,
+        "x": -0.26,
+        "z": 3.8,
+        "mode": "dormant",
+        "water": 0.17,
+        "run": false
+      }
+    ]
+  }
+]
